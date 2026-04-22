@@ -3,6 +3,6 @@
 .RData
 .Ruserdata
 output/
-old_output/
+old-output/
 cache/
 _targets/
