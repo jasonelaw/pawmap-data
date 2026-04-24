@@ -5,7 +5,7 @@ library(tarchetypes)
 
 # Set target options:
 tar_option_set(
-  packages = c("tidyverse", "sf", "BESdata"), # Packages that your targets need for their tasks.
+  packages = c("tidyverse", "sf", "BESdata", "rmapshaper", "units"), # Packages that your targets need for their tasks.
   format = "qs", # Optionally set the default storage format. qs is fast.
   controller = crew::crew_controller_local(workers = 4, seconds_idle = 60)
 )
@@ -32,7 +32,10 @@ file_targets <- list(
   )
 )
 
-location_targets <- list(
+# Targets that create spatial datasets -----------------------------------------
+# These are eventually written to a spatial data container - shapefiles,
+# geopackage, etc. Not sure what the best route is, but I think geopackage.
+layer_targets <- list(
   tar_target(
     catchment_lyr,
     get_catchment_lyr(watershed_geodb, "PM_Subwatersheds_23_03")
@@ -46,9 +49,12 @@ location_targets <- list(
     get_forestpark_strata(production_geodb, "ForestParkStrata", watershed_lyr)
   ),
   tar_target(
-    strata_layer,
+    strata_lyr,
     make_strata_lyr(watershed_lyr, forestpark_lyr)
-  ),
+  )
+)
+
+location_targets <- list(
   tar_target(
     locations,
     get_locations(watershed_lyr),
@@ -57,4 +63,4 @@ location_targets <- list(
 )
 
 
-c(file_targets, location_targets)
+c(file_targets, layer_targets, location_targets)
