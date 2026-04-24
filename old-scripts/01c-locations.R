@@ -2,58 +2,13 @@ library(tidyverse)
 library(BESdata)
 library(sf)
 
-# Location metadata preparation should go here with a csv files as output.
+# Location data preparation should go here with a csv file and layer as output.
 
 # Site Data Sources ------------------------------------------------------------
 cli::cli_progress_step("Fetching input data")
 
-## Watersheds ------------------------------------------------------------------
-geodb_path <- fs::path("//besfile1/besinfo/emap/GIS/01_Production_Data/PAWMAP_Subwatersheds/PM_Subwatersheds_23_03.gdb")
-sub <- read_sf(
-  dsn   = geodb_path,
-  layer = "PM_Subwatersheds_23_03"
-) |>
-  mutate(
-    SE_subwatershed = if_else(is.na(SE_subwatershed), subwatershed, SE_subwatershed)
-  ) |> 
-  select(watershed = Watershed, subwatershed = SE_subwatershed, subwatershed_area = Shape_Area) |>
-  st_cast("MULTIPOLYGON") |>
-  st_make_valid() |> 
-  group_by(watershed, subwatershed) |>
-  summarise(
-    Shape = st_union(Shape), 
-    .groups = "drop"
-  ) |>
-  mutate(
-    subwatershed_area = units::set_units(st_area(Shape), km^2)
-  ) |>
-  st_exterior_ring() |>
-  st_make_valid() |>
-  st_difference()
-
-## Forest Park -----------------------------------------------------------------
-fp <- read_sf(
-  dsn   = "//besfile1/besinfo/emap/GIS/01_Production_Data/PAWMAP_ProductionData.gdb",
-  layer = "ForestParkStrata"
-)|> 
-  mutate(in_forest_park = as.logical(InForPar))  |>
-  st_difference(
-    y = sub |>
-      filter(subwatershed == "Tualatin Streams")
-  ) |>
-  select(in_forest_park) |>
-  rbind(
-    st_sf(
-      in_forest_park = FALSE, 
-      Shape = st_as_sfc(st_bbox(sub)) |> 
-        st_buffer(dist = 20)
-    )
-  ) |>
-  st_difference()
-
-sub <- st_intersection(sub, fp) |>
-  filter(st_dimension(Shape) > 1) |>
-  select(-subwatershed_area)
+sub <- read_sf("output/01-layers.gpkg", "watershed")
+fp <- read_sf("output/01-layers.gpkg", "forest_park")
 
 ## Janus -----------------------------------------------------------------------
 location_codes <- read.janus(
@@ -82,6 +37,7 @@ sites_simple <- janus |>
     x, y, manhole_hansen_id, distance_from_manhole_inches, pipe_hansen_compkey
   ) |>
   st_join(sub, join = st_intersects) |>
+  st_join(fp, join = st_intersects) |>
   left_join(sites_wshed, by = join_by(location_code == site_identifier)) |>
   mutate(
     sampled_feature_type = str_remove(sampled_feature_type, "River/Stream"),
@@ -115,22 +71,6 @@ st_write(
   layer = "locations",
   driver = "GPKG", 
   append = FALSE
-)
-
-st_write(
-  sub, 
-  dsn = layer_path,
-  layer = "watershed",
-  driver = "GPKG", 
-  append = TRUE
-)
-
-st_write(
-  fp, 
-  dsn = layer_path,
-  layer = "forest_park",
-  driver = "GPKG", 
-  append = TRUE
 )
 
 cli::cli_progress_done()

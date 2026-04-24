@@ -20,18 +20,9 @@ st_voronoi_point <- function(points, envelope){
 cli::cli_progress_step("Fetching input data")
 
 geodb_path <- fs::path("//besfile1/besinfo/emap/GIS/01_Production_Data/PAWMAP_Subwatersheds/PM_Subwatersheds_23_03.gdb")  
-sub <- read_sf(geodb_path, "PM_Subwatersheds_23_03") |>
-  mutate(
-    SE_subwatershed = if_else(is.na(SE_subwatershed), subwatershed, SE_subwatershed)
-  ) |> 
-  select(
-    watershed    = Watershed, 
-    subwatershed = SE_subwatershed, 
-    area         = Shape_Area
-  ) |>
-  st_cast("MULTIPOLYGON")
+sub <- sf::read_sf("output/01-layers.gpkg", layer = "watershed")
+pl <- sf::read_sf("output/01-layers.gpkg", layer = "locations")
 
-pl <- sf::read_sf("output/01-locations.gpkg.zip", layer = "locations")
 rl <- BESdata::read.rain.locations() |>
   filter(rain_sensor_active == "Yes")
 
@@ -54,8 +45,8 @@ rlv <- st_voronoi_point(rl, st_as_sfc(st_bbox(sub)))
 cli::cli_progress_step("Calculating watershed average rainfall")
 wshed <- sub |> 
   group_by(watershed) |> 
-  summarize(Shape = st_union(Shape)) |>
-  mutate(area = st_area(Shape))
+  summarize(geom = st_union(geom)) |>
+  mutate(area = st_area(geom))
 
 rain_wshed <- st_intersection(rlv, wshed) |> 
   select(watershed, h2_number, area) |> 
@@ -89,8 +80,8 @@ rw <- rw |>
 cli::cli_progress_step("Calculating subwatershed average rainfall")
 sub <- sub |> 
   group_by(watershed, subwatershed) |> 
-  summarize(Shape = st_union(Shape), .groups = "drop") |>
-  mutate(area = st_area(Shape))
+  summarize(geom = st_union(geom), .groups = "drop") |>
+  mutate(area = st_area(geom))
 
 rain_sub <- st_intersection(rlv, sub) |> 
   select(watershed, subwatershed, h2_number, area) |> 

@@ -43,7 +43,7 @@ cli::cli_progress_step("Get PAWMAP location and rain gauge station spatial data"
 nrg <- 9
 
 pl <- read_sf(
-  dsn = "output/01-locations.gpkg.zip", 
+  dsn = "output/01-layers.gpkg", 
   query = r"(SELECT location_code, geom FROM "locations";)"
 )
 rl <- BESdata::read.rain.locations() |>
