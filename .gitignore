@@ -11,3 +11,4 @@ cache/
 _targets/
 /.uvr/library/
 .positai
+bad_fixed_detections.csv
