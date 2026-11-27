@@ -2,8 +2,12 @@
 .Rhistory
 .RData
 .Ruserdata
+data/
 output/
 package/
 old-output/
+old-scripts/
 cache/
 _targets/
+/.uvr/library/
+.positai
