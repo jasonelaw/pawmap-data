@@ -6,6 +6,29 @@
 library(tidyverse)
 library(odbc)
 
+# Functions ------------------------------
+nest_event_attributes <- function(x) {
+  nest(
+    x,
+    .by = c(
+      location_code,
+      event_identifier,
+      event_type,
+      event_start,
+      event_end,
+      method,
+      observer,
+      comments
+    ),
+    .key = "event_attributes"
+  )
+}
+
+make_id <- function(type, location, datetime) {
+  datetime <- format(datetime, "%Y%m%d%H")
+  sprintf("%s-%s-%s", type, location, datetime)
+}
+
 # Event Schema:
 # location_code, event_identifier, event_type, event_start, event_end, method, observer, comments, event_attributes
 get_events <- function(end = Sys.time()) {
@@ -25,10 +48,6 @@ get_events <- function(end = Sys.time()) {
     filter(event_end < end)
 }
 
-make_id <- function(type, location, datetime) {
-  datetime <- format(datetime, "%Y%m%d")
-  sprintf("%s-%s-%s", type, location, datetime)
-}
 
 ## Water Quality ---------------------------------------------------------------
 
@@ -46,11 +65,9 @@ get_water_quality_events <- function() {
       observer = collected_by,
       method = sample_type,
     ) |>
-    mutate(event_type = "Water Quality") |>
     distinct(
       location_code,
       event_identifier,
-      event_type,
       event_start,
       event_end,
       observer,
@@ -59,7 +76,12 @@ get_water_quality_events <- function() {
     ) |>
     collect()
   wq_events <- wq_events |>
-    nest(event_attributes = storm_affected)
+    mutate(
+      event_type = "Water Quality",
+      comments = NA_character_,
+      event_start = if_else(is.na(event_start), event_end, event_start)
+    ) |>
+    nest_event_attributes()
 }
 
 
@@ -96,19 +118,7 @@ get_habitat_events <- function(x) {
       observer = "Field Operations",
       comments = NA_character_
     ) |>
-    nest(
-      .by = c(
-        location_code,
-        event_identifier,
-        event_type,
-        event_start,
-        event_end,
-        method,
-        observer,
-        comments
-      ),
-      .key = "event_attributes"
-    )
+    nest_event_attributes()
   hab_events
 }
 
@@ -141,8 +151,6 @@ get_fish_events <- function(x) {
     ) |>
     select(
       location_code,
-      event_identifier,
-      event_type,
       event_start,
       event_end,
       observer,
@@ -201,19 +209,7 @@ get_fish_events <- function(x) {
       event_type = "Fish",
       event_identifier = make_id(event_type, location_code, event_start)
     ) |>
-    nest(
-      .by = c(
-        location_code,
-        event_identifier,
-        event_type,
-        event_start,
-        event_end,
-        method,
-        observer,
-        comments
-      ),
-      .key = "event_attributes"
-    )
+    nest_event_attributes()
   fish_events
 }
 
@@ -229,6 +225,7 @@ get_avian_events <- function() {
       location_code = site_identifier,
       event_start = survey_start,
       event_end = survey_end,
+      method = protocol,
       observer = avian_observer_name,
       wind_beaufort = avian_beaufort_scale_name,
       wind_category = wind_category_name,
@@ -243,6 +240,7 @@ get_avian_events <- function() {
       location_code,
       event_start,
       event_end,
+      method,
       observer,
       comments,
       wind_beaufort,
@@ -258,20 +256,9 @@ get_avian_events <- function() {
   ev |>
     mutate(
       event_type = "Avian",
-      event_identifier = make_id(event_type, location_code, event_end)
+      event_identifier = make_id(event_type, location_code, event_end),
     ) |>
-    nest(
-      .by = c(
-        location_code,
-        event_type,
-        event_identifier,
-        event_start,
-        event_end,
-        observer,
-        comments
-      ),
-      .key = "event_attributes"
-    )
+    nest_event_attributes()
 }
 
 # Split Events ---------------------------------------------------

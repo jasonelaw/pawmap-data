@@ -111,7 +111,7 @@ add_coordinates <- function(x) {
     )
 }
 
-get_locations <- function(strata, catchment) {
+get_locations <- function(strata, catchment, rain_gauges) {
   location_codes <- get_location_codes()
   con <- BESdata:::dbConnect("WATERSHED")
   qry <- r"(SELECT site_identifier, panel, sampled_feature_type FROM SITE;)"
@@ -143,7 +143,9 @@ get_locations <- function(strata, catchment) {
       flow_duration = sampled_feature_type,
       location_name = location_description,
       location_description = general_description
-    ) |>
+    )
+  janus$nearest_rain <- get_closest_rain(janus, rain_gauges, n = 12)
+  janus |>
     relocate(geometry, .after = last_col())
 }
 

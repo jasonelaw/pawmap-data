@@ -2,102 +2,77 @@ library(targets)
 library(fs)
 library(archive)
 library(sf)
+library(RSQLite)
 library(purrr)
 library(readr)
 library(digest)
+library(frictionless)
+library(geojsonsf)
 here::i_am("create_package.R")
 
-# Functions -------------------------------------------------------
-write_package <- function(
-  objects,
-  file,
-  format = "zip"
-) {
-  write_package1 <- function(x, path) {
-    object <- targets::tar_read_raw(x["object"])
-    if (identical(unname(x["format"]), "gpkg")) {
-      layer_path <- path(path, "layers.gpkg")
-      st_write(
-        object,
-        dsn = layer_path,
-        layer = x["name"],
-        driver = "GPKG",
-        append = FALSE
-      )
-    } else if (identical(unname(x["format"]), "csv")) {
-      list_cols <- sapply(object, \(x) {
-        is.list(x) && !(inherits(x, "mixed_units"))
-      })
-      object[list_cols] <- lapply(object[list_cols], \(x) {
-        purrr::map_chr(x, jsonlite::toJSON)
-      })
-      readr::write_csv(object, path(path, x["name"], ext = "csv"))
-    }
-  }
-  temp_dir <- path_temp("pawmap_package")
-  if (!dir_exists(temp_dir)) {
-    dir_create(temp_dir)
-  } else {
-    files <- dir_ls(temp_dir)
-    file_delete(files)
-  }
-  for (object in objects) {
-    write_package1(object, temp_dir)
-  }
-  #temp_zip <- file_temp(ext = format)
-  ret <- archive_write_dir(file, temp_dir, format = "zip", filter = "none")
-  #file_copy(temp_zip, file, overwrite = TRUE)
-  ret
-}
-
-write_checksum <- function(path) {
-  checksum <- digest::digest(path, algo = "sha256", file = TRUE)
-  checksum_file <- path_ext_set(path, paste0(path_ext(path), ".sha256"))
-  readr::write_file(checksum, file = checksum_file)
-}
-
-write_rdata <- function(objects, path) {
-  object_names <- sapply(objects, \(x) unname(x["object"]))
-  tar_load_raw(object_names)
-  save(list = object_names, file = path)
-}
-
-# Objects to include -------------------------------------------------
-objects <- list(
-  c(object = "catchment_lyr", name = "catchment", format = "gpkg"),
-  c(object = "forestpark_lyr", name = "forestpark", format = "gpkg"),
-  c(object = "strata_lyr", name = "strata", format = "gpkg"),
-  c(object = "watershed_lyr", name = "watershed", format = "gpkg"),
-  c(object = "stream_lyr", name = "stream", format = "gpkg"),
-  c(object = "master_sample_lyr", name = "master_sample", format = "gpkg"),
-  c(object = "population_totals", name = "population_totals", format = "csv"),
-  c(object = "locations", name = "locations", format = "gpkg"),
-  c(object = "events", name = "events", format = "csv"),
-  c(object = "wq", name = "water_quality", format = "csv"),
-  c(object = "wq_criteria", name = "water_quality_criteria", format = "csv"),
-  c(object = "avian_fixed_distance", name = "avian_fixed", format = "csv"),
-  c(
-    object = "avian_distance_sampling",
-    name = "avian_distance",
-    format = "csv"
-  ),
-  c(object = "avian_traits", name = "avian_traits", format = "csv"),
-  c(object = "avian_bii", name = "avian_bii", format = "csv")
-)
+source("R/package.R")
 
 # Variables ------------------------------------------------------
-format <- "zip"
-version <- "0.1.3"
-package_path <- path(
-  here::here("package", sprintf("pawmap_package_v%s", version)),
-  ext = format
-)
+md <- yaml::read_yaml(here::here("data/metadata.yaml"))
+output_dir <- here::here("package")
 
 tar_make()
 
-archive <- write_package(objects, package_path)
-write_checksum(package_path)
+# Data Package version -------------------------------------------
 
-rdata_path <- path_ext_set(package_path, "Rdata")
-write_rdata(objects, rdata_path)
-write_checksum(rdata_path)
+dp_file <- package_file(output_dir, md$version, "dp", "zip")
+package <- create_pawmap_data_package(
+  md$resources,
+  name = md$name,
+  title = md$title
+)
+
+write_pawmap_data_package(package, file = dp_file)
+write_checksum(dp_file)
+
+# GeoPackage version ---------------------------------------------
+gpkg_file <- package_file(output_dir, md$version, ext = "gpkg")
+write_package_gpkg(md$resources, gpkg_file)
+write_checksum(gpkg_file)
+
+# Binary versions ------------------------------------------------
+rdata_file <- package_file(output_dir, md$version, ext = "Rdata")
+write_package_rdata(md$resources, rdata_file)
+write_checksum(rdata_file)
+
+rds_file <- package_file(output_dir, md$version, "rds", "zip")
+write_package_rds(md$resources, rds_file)
+write_checksum(rds_file)
+
+# Create release ------------------------------------------------
+
+library(piggyback)
+
+repo <- "jasonelaw/pawmap-data" # Defaults to current repo if omitted
+tag <- glue::glue("v{ md$version }")
+files_to_upload <- c(dp_file, gpkg_file, rdata_file, rds_file)
+
+# 1. Create the release (required first in non-interactive scripts)
+pb_release_create(
+  repo = repo,
+  tag = tag,
+  name = glue::glue("PAWMAP Data Release v{md$version}"),
+  body = r"(
+  This release contains v{md$version} data release from the City of Portland's PAWMAP Program. The release contains a [Data Package](https://datapackage.org/) and [GeoPackage](https://www.geopackage.org/). In addition, a binary .Rdata file and zip file containing individual .rds binary files are available for working in R.
+  )"
+)
+
+# 2. Upload the vector of files to that release
+pb_upload(
+  file = files_to_upload,
+  repo = repo,
+  tag = tag,
+  overwrite = TRUE
+)
+
+# pb_download(
+#   file = release_files$file_name[2],
+#   dest = "data/",
+#   repo = "jasonelaw/pawmap-data",
+#   tag = "latest"
+# )

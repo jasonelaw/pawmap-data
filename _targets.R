@@ -88,9 +88,10 @@ location_targets <- list(
     master_sample_lyr,
     transform_master_sample(master_sample_raw_lyr, recon, strata_lyr)
   ),
+  tar_target(rain_ds, get_rain_datasets()),
   tar_target(
     locations,
-    get_locations(strata_lyr, catchment_lyr),
+    get_locations(strata_lyr, catchment_lyr, rain_ds),
     cue = tar_cue_force(condition = fetch_external_sources)
   )
 )
@@ -123,6 +124,8 @@ totals <- list(
 water_quality <- list(
   ## Data ------------------------------------------------------------------------
   tar_target(wq, get_water_quality(end_date)),
+
+  tar_target(rain, get_rain_data(rain_ds), pattern = map(rain_ds)),
   ## Standards -------------------------------------------------------------------
   tar_target(wq_criteria, get_water_quality_criteria(wq))
 )
