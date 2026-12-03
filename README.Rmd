@@ -14,19 +14,21 @@ knitr::opts_chunk$set(
 # pawmap-data
 
 This repository contains data releases from the City of
-Portland's [Portland Area Watershed Monitoring and Assessment Program](https://www.portland.gov/bes/protecting-rivers-streams/watershed-monitoring/portland-area-watershed-monitoring-and). Data packages in the form of a zip file containing PAWMAP data are available from [releases](https://github.com/jasonelaw/pawmap-data/releases). An R package that contains functionality which may help with using this data is available [here](https://github.com/jasonelaw/pawmap).
+Portland's [Portland Area Watershed Monitoring and Assessment Program](https://www.portland.gov/bes/protecting-rivers-streams/watershed-monitoring/portland-area-watershed-monitoring-and). Data releases are available in [releases](https://github.com/jasonelaw/pawmap-data/releases). Each release currenly contains a [Data Package](https://datapackage.org), a [GeoPackage](https://www.geopackage.org/), and two binary formats for use with [R](https://www.r-project.org). An R package that contains functionality which may help with using this data is available [here](https://github.com/jasonelaw/pawmap).
 
-Currently, the data released in the .zip file contains:
 
-* **layers.gpkg**: a [GeoPackage](https://www.geopackage.org/) with layers:
-  * **catchment**: A polygon layer of the smallest named polygons in Portland, nested within subwatershed and watershed layers below
-  * **subwatershed**: A polygon layer used for small area estimates and contains ~3-5 monitoring locations per watershed
-  * **forestpark**: 
-  * **strata** 
-  * **watershed**
-  * **stream**
-  * **master_sample**
-  * **locations**
+The PAWMAP program uses a sample survey approach to collect data on streams in Portland. The target population for the survey is any stream with at least intermittent flow duration. Things like ditches, culverts, etc are not part of the target population. The survey is a two-phase random sample. A spatially balanced random sample of monitoring locations on the streams is selected. These locations are then assessed to determine whether they represent streams and, if so, their flow duration. Man made ditches, ephemeral streams, or mapped streams that do not represent streams are not sampled. A stratified sample of intermittent and perennial streams with intermittent streams further divided into a stratum within and outside of Forest Park.
+
+Currently, the data released in the .zip file contains these data tables:
+
+* **catchment**: A polygon layer of the smallest named polygons in Portland, nested within subwatershed and watershed layers below
+* **subwatershed**: 
+* **forestpark**: A polygon layer used to stratify intermittent sites so that less effort is allocated to streams within Forest Park, Washington Park, and nearby protected areas.
+* **strata**: A polygon layer used for sample strata and post-stratification of the survey locations.
+* **watershed**: A polygon layer used for small area estimates and contains ~3-5 monitoring locations per watershed
+* **stream**: The stream layer that serves as the sample frame for the survey.
+* **master_sample**: The first phase, spatially balanced random sample of monitoring locations
+* **locations**: A table of all monitoring locations surveyed.
 * **population_totals.csv**: A table of stream lengths (km) broken down by watershed, subwatershed, whether the stream is within Forest Park, and flow duration. Flow duration is estimated based on reconnaissance of randomly sampled canididate sites and the table includes confidence intervals on the estimated stream length. Also included is the total mapped stream length by watershed, subwatershed, and within Forest Park which are exact lengths based on GIS data used to randomly sample monitoring locations. These totals are used to post-stratify monitoring locations for survey analysis.
 * **events.csv**: A table of sampling events at each site for each type of monitoring activity. Some activities occur on the same visit and/or concurrently. For example, a habitat survey may be conducted at the same time a water quality sample is collected. 
 * **water_quality.csv**: A table of results of water quality samples collected from streams.
@@ -34,4 +36,6 @@ Currently, the data released in the .zip file contains:
 * **avian_fixed.csv**: Fixed distance avian point survey results
 * **avian_distance.csv**: Distance sampling based avian point count survey results
 * **avian_traits.csv**: A table of avian species traits used to compute avian metrics
-* **avian_bii.csv**: A table of biological integrity index values for the avian community at each sampling location. These indices are used as biological indicators of the riparian habitat health at each monitoring location. 
+* **avian_bii.csv**: A table of biological integrity index values for the avian community at each sampling location. These indices are used as biological indicators of the riparian habitat health at each monitoring location.
+
+Fish, macroinvertebrate, and stream habitat data is not currently available, but it will be available in future releases.
