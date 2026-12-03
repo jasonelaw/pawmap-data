@@ -1,9 +1,11 @@
 # Load packages required to define the pipeline:
 library(targets)
 library(tarchetypes)
+library(rlang)
 
-# Set target options:
+# Target Options --------------------------------------------------------------
 tar_option_set(
+  deployment = "main",
   packages = c(
     "tidyverse",
     "sf",
@@ -11,7 +13,8 @@ tar_option_set(
     "rmapshaper",
     "units",
     "survey",
-    "odbc"
+    "odbc",
+    "frictionless"
     #"macrodata",
     #"ORDEQWaterQualityCriteria"
   ), # Packages that your targets need for their tasks.
@@ -22,9 +25,16 @@ tar_option_set(
 # Run the R scripts in the R/ folder with your custom functions:
 tar_source()
 
-# Should we reload from databases?
+# Constants --------------------------------------------------------------------
+here::i_am("_targets.R")
+package_path <- here::here("package")
+
 fetch_external_sources <- FALSE
+
 end_date <- clock::date_time_build(2026, 7, 1, zone = "America/Los_Angeles")
+
+meta <- yaml::read_yaml(here::here("data/metadata.yaml"))
+
 
 # External Files to Watch ------------------------------------------------------
 # May change this in the future, don't necessarily like the idea of watching
@@ -43,6 +53,11 @@ file_targets <- list(
   tar_target(
     recon_path,
     "//besfile1/besinfo/emap/SiteInformation/PAWMAP Master Recon List.xlsx",
+    format = "file"
+  ),
+  tar_target(
+    yaml_path,
+    here::here("data/metadata.yaml"),
     format = "file"
   )
 )
@@ -124,11 +139,12 @@ totals <- list(
 water_quality <- list(
   ## Data ------------------------------------------------------------------------
   tar_target(wq, get_water_quality(end_date)),
-
   tar_target(rain, get_rain_data(rain_ds), pattern = map(rain_ds)),
+
   ## Standards -------------------------------------------------------------------
   tar_target(wq_criteria, get_water_quality_criteria(wq))
 )
+
 # Biological Monitoring --------------------------------------------------------
 
 ## Birds -----------------------------------------------------------------------
@@ -165,6 +181,60 @@ macroinvertebrate <- list()
 
 biology <- c(birds, fish, macroinvertebrate)
 
+
+# Package ----------------------------------------------
+target_names <- map_chr(meta$resources, \(x) x$target)
+package <- list(
+  tar_target(
+    package_targets,
+    rlang::list2(
+      !!!rlang::set_names(rlang::syms(target_names), target_names)
+    )
+  ),
+  tar_target(
+    metadata,
+    yaml::read_yaml(yaml_path) |>
+      add_target_objects(package_targets)
+  ),
+  tar_target(
+    rdata,
+    write_pawmap_rdata(metadata, package_path),
+    format = "file"
+  ),
+  tar_target(
+    rds,
+    write_pawmap_rds(metadata, package_path),
+    format = "file"
+  ),
+  tar_target(
+    gpkg,
+    write_pawmap_gpkg(
+      metadata,
+      file = package_file(package_path, metadata$version, ext = "gpkg.zip")
+    ),
+    format = "file"
+  ),
+  tar_target(
+    dp,
+    create_pawmap_dp(metadata) |>
+      write_pawmap_dp(
+        file = package_file(package_path, metadata$version, "dp")
+      ),
+    format = "file"
+  )
+)
+# tarchetypes::tar_map(
+#   values = bind_rows(
+#     map(
+#       meta$resources,
+#       \(x) tibble::as_tibble_row(x[c("target")])
+#     )
+#   ),
+#   tar_target(
+#     resource_data,
+#     get(targets::tar_read_raw(target))
+#   )
+# )
 # Pipeline --------------------------------------------------------------------
 
 c(
@@ -174,5 +244,6 @@ c(
   totals,
   evnts,
   water_quality,
-  biology
+  biology,
+  package
 )

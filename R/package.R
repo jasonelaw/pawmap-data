@@ -4,6 +4,123 @@ library(fs)
 library(tidyverse)
 use("rlang", "%||%")
 # Functions ---------------------------
+library(yaml)
+library(sf)
+
+init_metadata_yaml <- function(
+  tables,
+  yaml_path = "metadata.yaml",
+  dataset_name = "my-dataset"
+) {
+  if (is.null(names(tables)) || any(names(tables) == "")) {
+    stop("`tables` must be a named list of data.frame or sf objects.")
+  }
+
+  # Helper to map R object classes to Frictionless / canonical schema types
+  map_r_type <- function(col) {
+    if (inherits(col, "sfc")) {
+      return(list(type = "string", format = "wkt"))
+    } else if (inherits(col, "integer")) {
+      return(list(type = "integer"))
+    } else if (inherits(col, "numeric")) {
+      return(list(type = "number"))
+    } else if (inherits(col, "logical")) {
+      return(list(type = "boolean"))
+    } else if (inherits(col, "Date")) {
+      return(list(type = "date"))
+    } else if (inherits(col, "POSIXct") || inherits(col, "POSIXlt")) {
+      return(list(type = "datetime"))
+    } else if (inherits(col, "factor") || inherits(col, "character")) {
+      return(list(type = "string"))
+    } else {
+      return(list(type = "any"))
+    }
+  }
+
+  resources <- lapply(names(tables), function(tbl_name) {
+    df <- tables[[tbl_name]]
+    is_spatial <- inherits(df, "sf")
+
+    fields <- lapply(names(df), function(col_name) {
+      col <- df[[col_name]]
+      type_info <- map_r_type(col)
+
+      field_entry <- list(
+        name = col_name,
+        title = "",
+        type = type_info$type
+      )
+
+      if (!is.null(type_info$format)) {
+        field_entry$format <- type_info$format
+      }
+
+      field_entry$unit <- ""
+      field_entry$description <- ""
+      field_entry$constraints <- list(
+        required = NULL,
+        unique = NULL,
+        minimum = NULL,
+        maximum = NULL,
+        enum = if (is.factor(col)) levels(col) else NULL
+      )
+
+      field_entry
+    })
+
+    res <- list(
+      name = tbl_name,
+      title = "",
+      description = "",
+      type = if (is_spatial) "spatial" else "tabular",
+      primary_key = ""
+    )
+
+    if (is_spatial) {
+      geom_col <- attr(df, "sf_column")
+      geom_types <- unique(as.character(sf::st_geometry_type(df)))
+      epsg_code <- sf::st_crs(df)$epsg
+
+      res$spatial <- list(
+        geometry_column = geom_col,
+        geometry_type = if (length(geom_types) == 1) geom_types else "GEOMETRY",
+        crs = if (!is.na(epsg_code)) epsg_code else ""
+      )
+    }
+
+    res$fields <- fields
+    res
+  })
+
+  skeleton <- list(
+    name = dataset_name,
+    title = "",
+    description = "",
+    version = "",
+    licenses = list(
+      list(
+        name = "",
+        path = ""
+      )
+    ),
+    resources = resources
+  )
+
+  # Write YAML, formatting NULL values cleanly as empty YAML fields
+  yaml_text <- yaml::as.yaml(
+    skeleton,
+    indent.mapping.sequence = TRUE,
+    handlers = list(
+      "NULL" = function(x) ""
+    )
+  )
+
+  writeLines(yaml_text, con = yaml_path)
+  message("Initialized metadata skeleton at: ", yaml_path)
+  invisible(skeleton)
+}
+
+
 package_file <- function(path, version, label = NULL, ext = "zip") {
   label <- if (is.null(label)) "" else paste0("_", label)
   file <- sprintf("pawmap_v%s%s", version, label)
@@ -19,14 +136,14 @@ package_temp_dir <- function(path = fs::path_temp("pawmap_package")) {
   path
 }
 
-transform_sf <- function(obj) {
-  stopifnot(inherits(obj, "sf"))
-  obj |>
-    sf::st_transform(4326L) |>
-    dplyr::mutate(
-      wkt = sf::st_as_text(geometry)
-    ) |>
-    sf::st_drop_geometry()
+add_target_objects <- function(metadata, targets) {
+  rsrc <- metadata$resources
+  rsrc <- rlang::set_names(rsrc, map_chr(rsrc, \(x) x$target))
+  f <- function(resource, name) {
+    c(resource, list(target_object = targets[[name]]))
+  }
+  metadata$resources <- unname(imap(rsrc, f))
+  metadata
 }
 
 # flatten_list_cols <- function(x) {
@@ -112,32 +229,45 @@ write_checksum <- function(path) {
 # All files are csv. Geospatial geometries are encoded using geojson/wkt. Large
 # files may need to be compressed.
 
-add_pawmap_resource <- function(package, object) {
-  obj <- tar_read_raw(object$target) |>
-    flatten_list_cols()
-  add_resource(package, object$name, obj)
+add_pawmap_resource <- function(package, metadata) {
+  add_resource(
+    package,
+    metadata$name,
+    metadata$target_object |>
+      flatten_list_cols()
+  )
 }
 
-create_pawmap_data_package <- function(objects, ...) {
-  properties <- rlang::list2(...)
+create_pawmap_dp <- function(x) {
   package <- create_package() |>
     add_properties(
-      !!!properties
+      name = x$name,
+      title = x$title,
+      licenses = x$licenses,
+      description = x$description,
+      homepage = x$url,
+      version = x$version,
+      created = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
     )
-  package <- purrr::reduce(objects, add_pawmap_resource, .init = package)
+  package <- purrr::reduce(
+    x$resources,
+    add_pawmap_resource,
+    .init = package
+  )
   package
 }
 
-write_pawmap_data_package <- function(x, file) {
+write_pawmap_dp <- function(x, file) {
   cli::cli_progress_step("Writing data package to temp directory")
   temp_dir <- package_temp_dir()
 
-  frictionless::write_package(package, temp_dir, compress = FALSE)
+  frictionless::write_package(x, temp_dir, compress = FALSE)
 
   cli::cli_progress_step(
     "Compressing data package directory to destination file"
   )
   archive::archive_write_dir(file, temp_dir, format = "zip", filter = "none")
+  file
 }
 
 # GeoPackage --------------------------
@@ -386,7 +516,7 @@ write_gpkg_layer <- function(
   file,
   overwrite = TRUE
 ) {
-  obj <- tar_read_raw(x$target) |>
+  obj <- x$target_object |>
     flatten_list_cols(keep_sfc = TRUE)
   stopifnot(is.data.frame(obj))
   sf::st_write(
@@ -407,23 +537,21 @@ write_gpkg_layer <- function(
   #invisible(dsn)
 }
 
-write_package_gpkg <- function(objects, file) {
+write_pawmap_gpkg <- function(metadata, file) {
   ext <- fs::path_ext(file)
-  if (identical(ext, "zip")) {
-    file1 <- fs::path_ext_remove(file)
-    purrr::walk(objects, \(x) write_gpkg_layer(x, file1))
-    archive::archive_write_files(
-      file,
-      files = fs::path_rel(file1, start = fs::path_wd()),
-      format = "zip",
-      filter = "none",
-    )
-    fs::file_delete(file1)
-  } else if (identical(ext, "gpkg")) {
-    purrr::walk(objects, \(x) write_gpkg_layer(x, file))
-  } else {
-    stop("Don't recognize geopackage extension.")
+  is_zip <- identical(ext, "zip")
+  if (is_zip) {
+    zip_file <- file
+    file <- fs::path_ext_remove(file)
   }
+  purrr::walk(metadata$resources, \(x) write_gpkg_layer(x, file))
+  if (is_zip) {
+    file_rel <- fs::path_rel(file, start = fs::path_wd())
+    archive::archive_write_files(zip_file, file_rel, "zip", "none")
+    fs::file_delete(file)
+    file <- zip_file
+  }
+  file
 }
 
 # Parquet -----------------------------
@@ -432,24 +560,33 @@ write_package_gpkg <- function(objects, file) {
 
 # Binary R ----------------------------
 
-write_package_rds <- function(objects, file) {
-  path <- package_temp_dir()
+write_pawmap_rds <- function(metadata, path) {
+  file <- package_file(path, metadata$version, "rds", "zip")
+  temp_path <- package_temp_dir()
+
   write1 <- function(x) {
     readr::write_rds(
-      tar_read_raw(x$target),
-      file = fs::path(path, x$name, ext = "rds"),
+      x$target_object,
+      file = fs::path(temp_path, x$name, ext = "rds"),
       version = 3,
       compress = "gz"
     )
   }
-  purrr::walk(objects, write1)
-  archive::archive_write_dir(file, path, format = "zip", filter = "none")
+  purrr::walk(metadata$resources, write1)
+  archive::archive_write_dir(file, temp_path, format = "zip", filter = "none")
+  file
 }
 
-write_package_rdata <- function(objects, path) {
-  object_names <- purrr::map_chr(md$resources, \(x) x$target)
-  tar_load_raw(object_names)
-  save(list = object_names, file = path)
+write_pawmap_rdata <- function(metadata, path) {
+  file <- package_file(path, metadata$version, ext = "Rdata")
+  object_names <- purrr::map_chr(metadata$resources, \(x) x$target)
+  targets <- purrr::map(metadata$resources, \(x) x$target_object)
+  save(
+    list = object_names,
+    file = file,
+    envir = as.environment(setNames(targets, object_names))
+  )
+  file
 }
 
 
