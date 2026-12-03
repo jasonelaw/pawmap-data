@@ -12,11 +12,11 @@ release currenly contains a [Data Package](https://datapackage.org), a
 [GeoPackage](https://www.geopackage.org/), and two binary formats for
 use with [R](https://www.r-project.org).
 
-The Data Package releases are all csv files. Spatial data geometries are
-stored in Well Known Text within the csv files. The
-[https://datapackage.org]() documentation contains more information on
-the format, including details on metadata and tools to work with the
-package.
+The Data Package release is a zip file containing csv files and a
+metadata file (`datapackage.json`). Spatial data geometries are stored
+in Well Known Text within the csv files. The [https://datapackage.org]()
+documentation contains more information on the format, including details
+on metadata and tools to work with the package.
 
 The GeoPackage release contains a single, zipped SQLite database that
 conforms to the GeoPackage standard. Currently, a minimum of metadata is
