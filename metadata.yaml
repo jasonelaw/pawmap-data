@@ -1,0 +1,2238 @@
+name: pawmap-package
+title: City of Portland, Ore PAWMAP data
+description: Data from the City of Portland's PAWMAP stream monitoring program. All lengths and areas for spatial data resources are in km and km^2, respectively.
+version: '0.1.4'
+url: "https://www.portland.gov/bes/protecting-rivers-streams/watershed-monitoring/portland-area-watershed-monitoring-and"
+licenses:
+  - name: cc-by-4.0
+    path: https://creativecommons.org/licenses/by/4.0/
+    title: Creative Commons Attribution 4.0 International Public License
+resources:
+  - name: catchment
+    target: catchment_lyr
+    title: Catchments
+    description: A layer that contains a map of named watersheds in the City of Portland, OR. This layer can be used for filtering data, data labels, and mapping. It is not used for spatial weights or other survey data analysis.
+    type: spatial
+    primary_key: ''
+    spatial:
+      geometry_column: geometry
+      geometry_type: MULTIPOLYGON
+      crs: 2913
+    fields:
+      - name: watershed
+        title: 'Watershed'
+        type: string
+        description: 'See subwatershed layer'
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: subwatershed
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: catchment
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: area
+        title: ''
+        type: any
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: geometry
+        title: ''
+        type: string
+        format: wkt
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+  - name: forestpark
+    target: forestpark_lyr
+    title: ''
+    description: ''
+    type: spatial
+    primary_key: ''
+    spatial:
+      geometry_column: geometry
+      geometry_type: POLYGON
+      crs: 2913
+    fields:
+      - name: in_forest_park
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: area
+        title: ''
+        type: any
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: geometry
+        title: ''
+        type: string
+        format: wkt
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+  - name: strata
+    target: strata_lyr
+    title: ''
+    description: ''
+    type: spatial
+    primary_key: ''
+    spatial:
+      geometry_column: geometry
+      geometry_type: MULTIPOLYGON
+      crs: 2913
+    fields:
+      - name: watershed
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: subwatershed
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: in_forest_park
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: area
+        title: ''
+        type: any
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: geometry
+        title: ''
+        type: string
+        format: wkt
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+  - name: watershed
+    target: watershed_lyr
+    title: ''
+    description: ''
+    type: spatial
+    primary_key: ''
+    spatial:
+      geometry_column: geometry
+      geometry_type: MULTIPOLYGON
+      crs: 2913
+    fields:
+      - name: watershed
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: [Columbia River, Columbia Slough, Fanno Creek, Forest Park, Johnson Creek, Tryon Creek, Tualatin River, Willamette East, Willamette West]
+      - name: subwatershed
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: [Balch, Columbia River, Crystal Springs, Fanno Creek, Fanno Tribs, Forest Park, Kelley, Lower and Middle Slough South, Lower Johnson, Lower Slough, Middle Johnson, Middle Slough, Riverview, TCSNA, Tualatin Streams, Upper Johnson, Upper Slough, Upper Tryon, Willamette East, Willamette West]
+      - name: area
+        title: ''
+        type: any
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: geometry
+        title: ''
+        type: string
+        format: wkt
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+  - name: stream
+    target: stream_lyr
+    title: ''
+    description: ''
+    type: spatial
+    primary_key: ''
+    spatial:
+      geometry_column: geometry
+      geometry_type: GEOMETRY
+      crs: 2913
+    fields:
+      - name: watershed
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: subwatershed
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: in_forest_park
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: length
+        title: ''
+        type: any
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: geometry
+        title: ''
+        type: string
+        format: wkt
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+  - name: master_sample
+    target: master_sample_lyr
+    title: ''
+    description: ''
+    type: spatial
+    primary_key: ''
+    spatial:
+      geometry_column: geometry
+      geometry_type: POINT
+      crs: 2913
+    fields:
+      - name: location_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: map_target
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: watershed
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: subwatershed
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: in_forest_park
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: flow_duration
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum:
+            - Ephemeral
+            - Intermittent/Ephemeral
+            - Intermittent
+            - Perennial/Intermittent
+            - Perennial
+      - name: is_stream
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: target_population
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: overall_status
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: geometry
+        title: ''
+        type: string
+        format: wkt
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+  - name: population_totals
+    target: population_totals
+    title: ''
+    description: ''
+    type: tabular
+    primary_key: ''
+    fields:
+      - name: watershed
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: subwatershed
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: in_forest_park
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: mapped_length
+        title: ''
+        type: any
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: stream_length
+        title: ''
+        type: any
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: flow_duration
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: target_length
+        title: ''
+        type: any
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: target_length_lower
+        title: ''
+        type: any
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: target_length_upper
+        title: ''
+        type: any
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+  - name: locations
+    target: locations
+    title: ''
+    description: ''
+    type: spatial
+    primary_key: ''
+    spatial:
+      geometry_column: geometry
+      geometry_type: POINT
+      crs: 2913
+    fields:
+      - name: location_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: location_type_bes_name
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: location_name
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: x
+        title: ''
+        type: number
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: 'y'
+        title: ''
+        type: number
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: manhole_hansen_id
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: distance_from_manhole_inches
+        title: ''
+        type: integer
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: pipe_hansen_compkey
+        title: ''
+        type: integer
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: location_description
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: panel
+        title: ''
+        type: integer
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: flow_duration
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: watershed
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: subwatershed
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: in_forest_park
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: area
+        title: ''
+        type: any
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: catchment
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: nearest_rain
+        title: ''
+        type: any
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: geometry
+        title: ''
+        type: string
+        format: wkt
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+  - name: events
+    target: events
+    title: ''
+    description: ''
+    type: tabular
+    primary_key: ''
+    fields:
+      - name: location_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: event_identifier
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: event_type
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: event_start
+        title: ''
+        type: datetime
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: event_end
+        title: ''
+        type: datetime
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: method
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: observer
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: comments
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: event_attributes
+        title: ''
+        type: any
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+  - name: water_quality
+    target: wq
+    title: ''
+    description: ''
+    type: tabular
+    primary_key: ''
+    fields:
+      - name: location_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: sample_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: sample_fraction
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: sample_type
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: sample_end_time
+        title: ''
+        type: datetime
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: analyte_name
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum:
+            - Alkalinity
+            - Aluminum
+            - Ammonia-nitrogen
+            - BOD
+            - Calcium
+            - Chloride
+            - Chlorophyll a
+            - Conductivity
+            - Copper
+            - Copper, dissolved
+            - Dissolved organic carbon
+            - Dissolved oxygen
+            - E. coli
+            - Hardness
+            - Iron
+            - Lead
+            - Lead, dissolved
+            - Magnesium
+            - Mercury
+            - Nitrate-nitrogen
+            - Nitrite-nitrogen
+            - Total Kjeldahl nitrogen (TKN)
+            - o-phosphate-Phosphorus
+            - pH
+            - Total phosphorus
+            - Potassium
+            - Sodium
+            - Sulfate
+            - Temperature
+            - Total nitrogen
+            - Total organic carbon
+            - Total suspended solids
+            - Turbidity
+            - Zinc
+            - Zinc, dissolved
+      - name: result
+        title: ''
+        type: number
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: nd
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum:
+            - <
+            - ''
+            - '>'
+      - name: unit
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: qualifier
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: storm_affected
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: method_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: analyte_result_id
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+  - name: water_quality_criteria
+    target: wq_criteria
+    title: ''
+    description: ''
+    type: tabular
+    primary_key: ''
+    fields:
+      - name: analyte_name
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: sample_fraction
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: standard_type
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: standard_value
+        title: ''
+        type: any
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: standard_unit
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: sample_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+  - name: avian_fixed
+    target: avian_fixed_distance
+    title: Fixed Distance Point Count
+    description: Fixed distance point count sampling using a protocol due to Huff (2000). This protocol was used for the 2011 - 2013 surveys.
+    type: tabular
+    primary_key: ''
+    fields:
+      - name: project
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: protocol
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: location_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: survey_identifier
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: survey_start
+        title: ''
+        type: datetime
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: time_bracket
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: distance_category
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: detection_type
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: species_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: common_name
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: number_observed
+        title: ''
+        type: integer
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: is_flock
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: is_juvenile
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: notes
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: update_by
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: update_date
+        title: ''
+        type: datetime
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+  - name: avian_distance
+    target: avian_distance_sampling
+    title: 'Avian Distance Sampling'
+    description: This file contains point count data using a distance sampling protocol. This protocol was used during 2014 and later.
+    type: tabular
+    primary_key: ''
+    fields:
+      - name: project
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: protocol
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: location_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: survey_identifier
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: survey_start
+        title: ''
+        type: datetime
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: time_bracket
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: distance_meter
+        title: ''
+        type: integer
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: detection_type
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: species_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: common_name
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: number_observed
+        title: ''
+        type: integer
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: detection_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: is_flock
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: is_juvenile
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: notes
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: update_by
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: update_date
+        title: ''
+        type: datetime
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+  - name: avian_traits
+    target: avian_traits
+    title: Avian Traits
+    description: This file contains avian trait data that is used to calculate metrics and can also be used to filter data for species that are contained on various lists of at-risk species.
+    type: tabular
+    primary_key: ''
+    fields:
+      - name: avian_species_id
+        title: ''
+        type: integer
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: species_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: common_name
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: latin_name
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: nest_site_buffer_taxon_group
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: nest_site_buffer_dist_m
+        title: ''
+        type: integer
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: taxonomic_class
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: phylogenetic_sort_order
+        title: ''
+        type: integer
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: non_native_species
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: regional_species_list_include
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: in_portland
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: comments
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_extirpated_in_region
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_federal
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_federal_birds_conservation_concern
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_oregon
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_oregon_strategy_species
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_oregon_strategy_priority_coast_range
+        title: ''
+        type: integer
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_oregon_strategy_priority_west_cascades
+        title: ''
+        type: integer
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_oregon_strategy_priority_willamette_valley
+        title: ''
+        type: integer
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_orbic_list
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_orbic_rank
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_oregon_game_species
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_oweb_priority
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_washington
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_wa_sgcn
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_pif_continental_watchlist
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_pif_regional_focal
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_audubon_watchlist
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_us_shorebird_plan
+        title: ''
+        type: integer
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_npac_regional_shorebird_plan
+        title: ''
+        type: integer
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_waterbird_conservationlist
+        title: ''
+        type: integer
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_nwpcc_focus_species
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_portland_special
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_tees_species_mgmt_concern
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: status_conservation_status_notes
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: presence_migratory_breeding
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: presence_migratory_neotropical
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: presence_migratory_resident
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: presence_migratory_winter
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: presence_migrant_only
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: bii_tolerance_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: bii_nest_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: bii_diet_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: bii_foraging_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: bii_warbler
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: bii_notes
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: bii_include_in_bll
+        title: ''
+        type: boolean
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: update_by
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: update_date
+        title: ''
+        type: datetime
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+  - name: avian_bii
+    target: avian_bii
+    title: 'Bird Integrity Index'
+    description: 'This file contains calculated bird integrity index values for an index due to Bryce, S. A., R M. Hughes, and P R. Kaufmann (2002). The report can be accessed here: https://cfpub.epa.gov/si/si_public_record_report.cfm?LAB=NHEERL&dirEntryID=64915'
+    type: tabular
+    primary_key: ''
+    fields:
+      - name: location_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: year
+        title: ''
+        type: number
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: n_spp_native
+        title: ''
+        type: number
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: n_spp_neotrop
+        title: ''
+        type: number
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: n_spp_natcavnest
+        title: ''
+        type: number
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: n_spp_foliageglean
+        title: ''
+        type: number
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: p_spp_warbler
+        title: ''
+        type: number
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: p_spp_insectivore
+        title: ''
+        type: number
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: p_spp_barkglean
+        title: ''
+        type: number
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: p_spp_tolerant
+        title: ''
+        type: number
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: p_spp_omnigran
+        title: ''
+        type: number
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: p_spp_groundglean
+        title: ''
+        type: number
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: n_ind_woodlandgn
+        title: ''
+        type: number
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: n_ind_nestsensitive
+        title: ''
+        type: number
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: n_ind_intolerant
+        title: ''
+        type: number
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: total_bii_score
+        title: ''
+        type: number
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''

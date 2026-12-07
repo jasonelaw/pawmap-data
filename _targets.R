@@ -112,7 +112,7 @@ location_targets <- list(
 )
 
 evnts <- list(
-  tar_target(events, get_events())
+  tar_target(events, get_events(locations))
 )
 # Population Totals -----------------------------------------------------------
 
@@ -174,7 +174,12 @@ birds <- list(
 )
 
 ## Fish ------------------------------------------------------------------------
-fish <- list()
+fish <- list(
+  tar_target(
+    fish,
+    get_fish_data(events, return_metric = "lengths")
+  )
+)
 
 ## Macroinvertebrate -----------------------------------------------------------
 macroinvertebrate <- list()

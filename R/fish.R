@@ -12,14 +12,14 @@ get_fish_data <- function(events, return_metric = c('counts', 'lengths')) {
   })
   events <- events[["Fish"]]
   # query data on number of surveys & transects
-  con <- BESdata:::watershed()
-
-  event_tbl <- dplyr::tbl(con, 'V_RPT_FISH_EVENT') %>%
-    select(
-      site_id,
-      collection_start_date = collection_start,
-      matches("^subreach_[a-n]{2}_fished$")
-    )
+  # con <- BESdata:::watershed()
+  #
+  # event_tbl <- dplyr::tbl(con, 'V_RPT_FISH_EVENT') %>%
+  #   select(
+  #     site_id,
+  #     collection_start_date = collection_start,
+  #     matches("^subreach_[a-n]{2}_fished$")
+  #   )
 
   # sites_tbl <- tbl(con, 'site') %>%
   #   select(site_id, site_identifier) %>%
@@ -29,7 +29,7 @@ get_fish_data <- function(events, return_metric = c('counts', 'lengths')) {
   # site_events_tbl <- left_join(sites_tbl, event_tbl, by = 'site_id') %>%
   #   collect()
 
-  BESdata:::dbDisconnect(con)
+  #BESdata:::dbDisconnect(con)
 
   ### Tally fish counts ###
   # Tally number of fish transects on each date
@@ -50,7 +50,14 @@ get_fish_data <- function(events, return_metric = c('counts', 'lengths')) {
         number_of_subreaches_sampled
       )
     )
-
+  trans_dont_match <- ntrans |>
+    filter(number_of_subreaches_sampled != num_trans) |>
+    nrow()
+  if (trans_dont_match > 0) {
+    warning(
+      "There are mismatches between `number_of_subreaches_sampled` and a count of the `subreach_xx_fished` fields"
+    )
+  }
   # Non-fish to exclude from counts
   nonFish <- c(
     "Coastal Giant Salamander",
@@ -64,7 +71,7 @@ get_fish_data <- function(events, return_metric = c('counts', 'lengths')) {
 
   # Table of fish lengths
   fish_lengths <- read.fish(start = as.Date('2010-01-01'))
-  fish_lengths |>
+  fish_lengths <- fish_lengths |>
     as_tibble() |>
     rename(
       location_code = site_identifier,
@@ -88,18 +95,18 @@ get_fish_data <- function(events, return_metric = c('counts', 'lengths')) {
       across(clipped:anomaly, \(x) x == "Yes"),
       fish_length = units::set_units(fish_length, "mm", mode = "character")
     )
-  # Remove non-fish and limit to PAWMAP or PM-Willamette
-  filter(
-    #!common_name %in% nonFish &
-    grepl('^P\\d{4}|^WILL-\\d{2}', site_identifier)
-  ) %>%
-    full_join(numTrans_tbl)
+  # # Remove non-fish and limit to PAWMAP or PM-Willamette
+  # filter(
+  #   #!common_name %in% nonFish &
+  #   grepl('^P\\d{4}|^WILL-\\d{2}', site_identifier)
+  # ) %>%
+  #   full_join(numTrans_tbl)
 
   if (return_metric == 'lengths') {
-    return(fish_lengths_tbl)
+    return(fish_lengths)
   } else {
     # Table of fish counts
-    fish_counts_tbl <- fish_lengths_tbl %>%
+    fish_counts <- fish_lengths %>%
       count(
         site_identifier,
         collection_start_date,
@@ -110,6 +117,6 @@ get_fish_data <- function(events, return_metric = c('counts', 'lengths')) {
       #to correct for no fish collected = 1
       mutate(count = ifelse(is.na(common_name), 0, count))
 
-    fish_counts_tbl
+    fish_counts
   }
 }

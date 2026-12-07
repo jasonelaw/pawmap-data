@@ -31,7 +31,7 @@ make_id <- function(type, location, datetime) {
 
 # Event Schema:
 # location_code, event_identifier, event_type, event_start, event_end, method, observer, comments, event_attributes
-get_events <- function(end = Sys.time()) {
+get_events <- function(locations, end = Sys.time()) {
   wq <- get_water_quality_events()
   hab <- get_habitat_events()
   fish <- get_fish_events()
@@ -45,7 +45,8 @@ get_events <- function(end = Sys.time()) {
     mutate(
       event_end = if_else(is.na(event_end), event_start, event_end)
     ) |>
-    filter(event_end < end)
+    filter(event_end < end) |>
+    semi_join(locations, by = "location_code")
 }
 
 
@@ -136,12 +137,12 @@ fished <- tibble::tribble(
   "Not fished - Site Conditions Prohibit Sampling" , FALSE   , "Site Conditions Prohibit Sampling"
 )
 
-get_fish_events <- function(x) {
+get_fish_events <- function() {
   cli::cli_progress_step("Read fish survey events")
   con <- BESdata:::watershed()
   fish_events <- dplyr::tbl(con, "V_RPT_FISH_EVENT")
   fish_events <- fish_events |>
-    filter(fish_project_name == "PAWMAP") |>
+    #filter(fish_project_name == "PAWMAP") |>
     rename(
       location_code = site_identifier,
       event_start = collection_start,
