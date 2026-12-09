@@ -133,7 +133,7 @@ get_locations <- function(strata, catchment, rain_gauges) {
       general_description
     ) |>
     left_join(sites_wshed, by = join_by(location_code == site_identifier)) |>
-    st_join(strata, join = st_intersects) |>
+    st_join(strata |> select(-area), join = st_intersects) |>
     st_join(catchment |> select(catchment), join = st_intersects) |>
     mutate(
       sampled_feature_type = str_remove(sampled_feature_type, "River/Stream"),

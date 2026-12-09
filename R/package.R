@@ -181,6 +181,19 @@ flatten_col <- function(col, collapse = ", ") {
   # Inspect the first non-null element to determine the list's homogeneous type
   first_elem <- purrr::detect(col, \(x) !is.null(x) && length(x) > 0)
 
+  if (is.list(first_elem)) {
+    ret <- purrr::map_chr(
+      col,
+      \(x) {
+        if (is.null(x) || length(x) == 0) {
+          return("{}")
+        }
+        as.character(jsonlite::toJSON(df))
+      }
+    )
+    return(ret)
+  }
+
   if (is.data.frame(first_elem)) {
     return(purrr::map_chr(col, \(df) {
       if (is.null(df) || nrow(df) == 0) {

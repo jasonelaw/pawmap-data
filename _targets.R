@@ -33,7 +33,7 @@ fetch_external_sources <- FALSE
 
 end_date <- clock::date_time_build(2026, 7, 1, zone = "America/Los_Angeles")
 
-meta <- yaml::read_yaml(here::here("data/metadata.yaml"))
+meta <- yaml::read_yaml(here::here("metadata.yaml"))
 
 
 # External Files to Watch ------------------------------------------------------
@@ -57,7 +57,7 @@ file_targets <- list(
   ),
   tar_target(
     yaml_path,
-    here::here("data/metadata.yaml"),
+    here::here("metadata.yaml"),
     format = "file"
   )
 )
@@ -228,18 +228,7 @@ package <- list(
     format = "file"
   )
 )
-# tarchetypes::tar_map(
-#   values = bind_rows(
-#     map(
-#       meta$resources,
-#       \(x) tibble::as_tibble_row(x[c("target")])
-#     )
-#   ),
-#   tar_target(
-#     resource_data,
-#     get(targets::tar_read_raw(target))
-#   )
-# )
+
 # Pipeline --------------------------------------------------------------------
 
 c(

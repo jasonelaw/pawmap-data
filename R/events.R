@@ -8,20 +8,26 @@ library(odbc)
 
 # Functions ------------------------------
 nest_event_attributes <- function(x) {
-  nest(
-    x,
-    .by = c(
-      location_code,
-      event_identifier,
-      event_type,
-      event_start,
-      event_end,
-      method,
-      observer,
-      comments
-    ),
-    .key = "event_attributes"
-  )
+  ret <- x |>
+    nest(
+      .by = c(
+        location_code,
+        event_identifier,
+        event_type,
+        event_start,
+        event_end,
+        method,
+        observer,
+        comments
+      ),
+      .key = "event_attributes"
+    )
+
+  stopifnot(all(map_int(ret$event_attributes, nrow) == 1L))
+  ret |>
+    mutate(
+      event_attributes = map(event_attributes, as.list)
+    )
 }
 
 make_id <- function(type, location, datetime) {

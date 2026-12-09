@@ -1,21 +1,27 @@
 library(targets)
 library(piggyback)
+library(here)
+library(yaml)
+library(glue)
+library(purrr)
 
 # Variables ------------------------------------------------------
 here::i_am("create_package.R")
-md <- yaml::read_yaml(here::here("data/metadata.yaml"))
+md <- yaml::read_yaml(here::here("metadata.yaml"))
 output_dir <- here::here("package")
 
 # Run pipeline ---------------------------------------------------
-tar_make()
 
+tar_make()
 
 # Release -----------------------------------------------------
 
 repo <- "jasonelaw/pawmap-data" # Defaults to current repo if omitted
 tag <- glue::glue("v{ md$version }")
 name <- glue::glue("PAWMAP Data Release v{md$version}")
-body <- r"(This release contains v{md$version} data release from the City of Portland's PAWMAP Program. The release contains a [Data Package](https://datapackage.org/) and [GeoPackage](https://www.geopackage.org/). In addition, a binary .Rdata file and zip file containing individual .rds binary files are available for working in R.)"
+body <- glue::glue(
+  r"(This release contains v{md$version} data release from the City of Portland's PAWMAP Program. The release contains a [Data Package](https://datapackage.org/) and [GeoPackage](https://www.geopackage.org/). In addition, a binary .Rdata file and zip file containing individual .rds binary files are available for working in R.)"
+)
 
 ## Create the release ------------------------------------------
 

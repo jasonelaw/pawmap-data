@@ -33,41 +33,41 @@ get_fish_data <- function(events, return_metric = c('counts', 'lengths')) {
 
   ### Tally fish counts ###
   # Tally number of fish transects on each date
-  ntrans <- events |>
-    mutate(
-      fished = fished_name
-    ) |>
-    summarise(
-      num_trans = rowSums(
-        across(matches("^subreach_[a-n]{2}_fished$")),
-        na.rm = TRUE
-      ),
-      .by = c(
-        location_code,
-        event_start,
-        fished_name,
-        fished_none_collected_name,
-        number_of_subreaches_sampled
-      )
-    )
-  trans_dont_match <- ntrans |>
-    filter(number_of_subreaches_sampled != num_trans) |>
-    nrow()
-  if (trans_dont_match > 0) {
-    warning(
-      "There are mismatches between `number_of_subreaches_sampled` and a count of the `subreach_xx_fished` fields"
-    )
-  }
+  # ntrans <- events |>
+  #   mutate(
+  #     fished = fished_name
+  #   ) |>
+  #   summarise(
+  #     num_trans = rowSums(
+  #       across(matches("^subreach_[a-n]{2}_fished$")),
+  #       na.rm = TRUE
+  #     ),
+  #     .by = c(
+  #       location_code,
+  #       event_start,
+  #       fished_name,
+  #       fished_none_collected_name,
+  #       number_of_subreaches_sampled
+  #     )
+  #   )
+  # trans_dont_match <- ntrans |>
+  #   filter(number_of_subreaches_sampled != num_trans) |>
+  #   nrow()
+  # if (trans_dont_match > 0) {
+  #   warning(
+  #     "There are mismatches between `number_of_subreaches_sampled` and a count of the `subreach_xx_fished` fields"
+  #   )
+  # }
   # Non-fish to exclude from counts
-  nonFish <- c(
-    "Coastal Giant Salamander",
-    "American Bullfrog",
-    "Signal Crayfish",
-    "Northwestern Salamander",
-    "crayfish",
-    "Pacific Treefrog",
-    "Rough-skinned Newt"
-  )
+  # nonFish <- c(
+  #   "Coastal Giant Salamander",
+  #   "American Bullfrog",
+  #   "Signal Crayfish",
+  #   "Northwestern Salamander",
+  #   "crayfish",
+  #   "Pacific Treefrog",
+  #   "Rough-skinned Newt"
+  # )
 
   # Table of fish lengths
   fish_lengths <- read.fish(start = as.Date('2010-01-01'))
@@ -93,7 +93,8 @@ get_fish_data <- function(events, return_metric = c('counts', 'lengths')) {
     semi_join(events, by = "location_code") |>
     mutate(
       across(clipped:anomaly, \(x) x == "Yes"),
-      fish_length = units::set_units(fish_length, "mm", mode = "character")
+      fish_length = units::set_units(fish_length, "mm", mode = "character"),
+      event_identifier = make_id("Fish", location_code, start_time)
     )
   # # Remove non-fish and limit to PAWMAP or PM-Willamette
   # filter(

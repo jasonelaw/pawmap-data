@@ -1,7 +1,7 @@
 name: pawmap-package
 title: City of Portland, Ore PAWMAP data
 description: Data from the City of Portland's PAWMAP stream monitoring program. All lengths and areas for spatial data resources are in km and km^2, respectively.
-version: '0.1.4'
+version: '0.1.5'
 url: "https://www.portland.gov/bes/protecting-rivers-streams/watershed-monitoring/portland-area-watershed-monitoring-and"
 licenses:
   - name: cc-by-4.0
@@ -544,26 +544,23 @@ resources:
           enum: ''
   - name: locations
     target: locations
-    title: ''
-    description: ''
+    title: 'PAWMAP Monitoring Locations'
+    description: 'Monitoring location table for the PAWMAP Program. These locations are a random sample from streams within the City of Portland. Coordinates are included in EPSG:2913 coordinate reference system.'
     type: spatial
-    primary_key: ''
+    primary_key: [location_code]
     spatial:
       geometry_column: geometry
       geometry_type: POINT
       crs: 2913
     fields:
       - name: location_code
-        title: ''
+        title: 'Monitoring Location Identifier'
         type: string
         unit: ''
-        description: ''
+        description: Monitoring location identifier used across all tables. Consists of a 'P' prefix and a 4 digit, zero-padded number. 
         constraints:
-          required: ''
-          unique: ''
-          minimum: ''
-          maximum: ''
-          enum: ''
+          required: true
+          unique: true
       - name: location_type_bes_name
         title: ''
         type: string
@@ -576,148 +573,103 @@ resources:
           maximum: ''
           enum: ''
       - name: location_name
-        title: ''
+        title: Location Name
         type: string
-        unit: ''
-        description: ''
+        description: Human readable monitoring location name. Generally in a USGS style format that uses stream names along with notable steet crossings or landmarks to identify the locality along the stream reach
         constraints:
-          required: ''
-          unique: ''
-          minimum: ''
-          maximum: ''
-          enum: ''
+          required: true
+          unique: true
       - name: x
-        title: ''
+        title: X Coordinate
         type: number
-        unit: ''
-        description: ''
+        unit: ft
+        description: EPSG 2913 horizontal coordinate in international feet
         constraints:
-          required: ''
-          unique: ''
-          minimum: ''
-          maximum: ''
-          enum: ''
-      - name: 'y'
-        title: ''
+          required: true
+          unique: false
+          minimum: 7600000 
+          maximum: 7700000
+      - name: y
+        title: Y Coordinate
         type: number
-        unit: ''
-        description: ''
+        unit: ft
+        description: EPSG 2913 horizontal coordinate in international feet
         constraints:
-          required: ''
-          unique: ''
-          minimum: ''
-          maximum: ''
+          required: true
+          unique: false
+          minimum: 640000  
+          maximum: 740000
           enum: ''
       - name: manhole_hansen_id
-        title: ''
+        title: Nearest Collection System Identifier
         type: string
         unit: ''
-        description: ''
+        description: The stream network within the city is mapped as part of the Bureau of Environmental Services' stormwater system. This identifier is the nearest node to the the monitoring location and is included to allow city staff to link these locations to our asset management system. This field may be null where locations are slighly outside the bounds of the collection system.
         constraints:
-          required: ''
-          unique: ''
-          minimum: ''
-          maximum: ''
-          enum: ''
+          required: false
+          unique: false
       - name: distance_from_manhole_inches
-        title: ''
+        title: Distance to Nearest Collection System Identifier
         type: integer
-        unit: ''
-        description: ''
+        unit: in
+        description: The distance to the nearest collection system identifier in the manhole_hansen_id field. Together these two fields allow for locating the monitoring location on the stream network using linear referencing. Should be null when manhole_hansen_id is null.
         constraints:
-          required: ''
-          unique: ''
-          minimum: ''
-          maximum: ''
-          enum: ''
+          required: false
+          unique: false
       - name: pipe_hansen_compkey
-        title: ''
+        title: Collection System Linear Identifier
         type: integer
-        unit: ''
-        description: ''
+        description: Identifier for the stream reach within the collection system asset management system. This is the identifier for the line segment within the collection system that the monitoring location falls on.
         constraints:
-          required: ''
-          unique: ''
-          minimum: ''
-          maximum: ''
-          enum: ''
+          required: false
+          unique: false
       - name: location_description
-        title: ''
+        title: Monitoring Location Description
         type: string
-        unit: ''
-        description: ''
+        description: Description of the monitoring location locality and any additional information useful for understanding the context.
         constraints:
-          required: ''
-          unique: ''
-          minimum: ''
-          maximum: ''
-          enum: ''
+          required: false
+          unique: false
       - name: panel
-        title: ''
+        title: Panel
         type: integer
-        unit: ''
-        description: ''
+        description: Numeric panel identifier which identifies a group of monitoring locations that are monitored together during a year. There are four panels and one panel is monitored each year. After four years, monitoring is repeated starting with panel 1. In the survey design literature, these groups are more accurately called rotation groups (https://methods.sagepub.com/ency/edvol/encyclopedia-of-survey-research-methods/chpt/rotating-panel-design).
         constraints:
-          required: ''
-          unique: ''
-          minimum: ''
-          maximum: ''
-          enum: ''
+          required: false
+          unique: false
       - name: flow_duration
-        title: ''
+        title: Flow Duration
         type: string
-        unit: ''
         description: ''
         constraints:
-          required: ''
-          unique: ''
-          minimum: ''
-          maximum: ''
-          enum: ''
+          required: true
+          unique: false
+          enum: [Ephemeral, Ephemeral/Intermittent, Intermittent, Intermittent/Perennial, Perennial]
       - name: watershed
-        title: ''
+        title: Watershed
         type: string
-        unit: ''
-        description: ''
+        description: Watershed in which the monitoring location is located. See the watershed table for additional information
         constraints:
-          required: ''
-          unique: ''
+          required: true
+          unique: false
           minimum: ''
           maximum: ''
-          enum: ''
+          enum: [Columbia Slough, Fanno Creek, Forest Park, Johnson Creek, Tryon Creek, Tualatin River, Willamette West]
       - name: subwatershed
-        title: ''
+        title: Subwatershed
         type: string
-        unit: ''
-        description: ''
+        description: Subwatershed in which the monitoring location is located. See the watershed table for more information.
         constraints:
-          required: ''
-          unique: ''
-          minimum: ''
-          maximum: ''
-          enum: ''
+          required: true
+          unique: false
+          enum: [Balch, Columbia River, Crystal Springs, Fanno Creek, Fanno Tribs, Forest Park, Kelley, Lower and Middle Slough South, Lower Johnson, Lower Slough, Middle Johnson, Middle Slough, Riverview, TCSNA, Tualatin Streams, Upper Johnson, Upper Slough, Upper Tryon, Willamette East, Willamette West]
       - name: in_forest_park
-        title: ''
+        title: Within Forest Park
         type: boolean
-        unit: ''
-        description: ''
+        description: A boolean indicating whether the monitoring location is inside any of the protected areas in NW Portland including Forest Park, Washington Park, Macleay Park, or the Bird Alliance of Oregon sanctuary. Intermittent streams within this area are undersampled relative to their representation in the population so this field is important for survey weighting.
         constraints:
-          required: ''
-          unique: ''
-          minimum: ''
-          maximum: ''
-          enum: ''
-      - name: area
-        title: ''
-        type: any
-        unit: ''
-        description: ''
-        constraints:
-          required: ''
-          unique: ''
-          minimum: ''
-          maximum: ''
-          enum: ''
+          required: true
+          unique: false
       - name: catchment
         title: ''
         type: string
@@ -730,16 +682,14 @@ resources:
           maximum: ''
           enum: ''
       - name: nearest_rain
-        title: ''
-        type: any
-        unit: ''
-        description: ''
+        title: Nearest Rain Gauge
+        description: "A comma delimited list of the nearest City of Portland rain gauges. Rain gauge monitoring stations and the data are available here: https://aquarius.portlandoregon.gov/Data/Map/Parameter/Precip%20Increm/."
+        type: list
+        itemType: string
+        delimiter: ","
         constraints:
-          required: ''
-          unique: ''
-          minimum: ''
-          maximum: ''
-          enum: ''
+          required: true
+          unique: false
       - name: geometry
         title: ''
         type: string
@@ -848,16 +798,13 @@ resources:
           maximum: ''
           enum: ''
       - name: event_attributes
-        title: ''
-        type: any
-        unit: ''
-        description: ''
+        title: Sampling Event Attributes
+        type: object
+        format: default
+        description: Sampling event attributes encoded as a JSON object. Each event type and sometimes protocol within event type has a different list of attributes. Rather than create different tables for each combination of sampling event type and protocol, all attributes are recorded here.
         constraints:
-          required: ''
-          unique: ''
-          minimum: ''
-          maximum: ''
-          enum: ''
+          required: true
+          unique: false
   - name: water_quality
     target: wq
     title: ''
@@ -2236,3 +2183,82 @@ resources:
           minimum: ''
           maximum: ''
           enum: ''
+  - name: fish
+    target: fish
+    title: PAWMAP Fish Observations
+    description: Electro-fishing survey data from the City of Portland's PAWMAP Program. Both backpack and boat electro-fishing gear are used to survey Portland streams and Columbia Slough using the National Rivers and Streams Assessment protocols.
+    type: tabular
+    primary_key: ''
+    fields:
+      - name: location_code
+        title: Monitoring Location Identifier
+        type: string
+        description: Monitoring location identifier used across all tables. Consists of a 'P' prefix and a 4 digit, zero-padded number. 
+        constraints:
+          required: true
+          unique: false
+      - name: start_time
+        title: Survey Start Time
+        type: datetime
+        unit: ''
+        description: Start time for the electro-fishing survey
+        constraints:
+          required: false
+          unique: false
+      - name: end_time
+        title: Survey End Time
+        type: datetime
+        description: End time for the electro-fishing survey
+        constraints:
+          required: false
+          unique: false
+      - name: taxon_name
+        title: Taxon Name
+        type: string
+        description: Scientific name for the observed taxon
+        constraints:
+          required: true
+          unique: false
+      - name: common_name
+        title: Common Name
+        type: string
+        description: Common name for the observed taxon
+        constraints:
+          required: true
+          unique: false
+      - name: fish_length
+        title: Fish Length
+        type: integer
+        unit: mm
+        description: Fish length in mm. In binary R formats, this field is `units` object from the units package. 
+        constraints:
+          required: false
+          unique: false
+      - name: clipped
+        title: Was the fin clipped
+        type: boolean
+        description: Boolean status indicator for whether the fin was clipped (i.e., whether this is a hatchery fish or possibly wild)
+        constraints:
+          required: false
+          unique: false
+      - name: mortality
+        title: Mortality
+        type: boolean
+        description: Did the fish die during handling?
+        constraints:
+          required: false
+          unique: false
+      - name: anomaly
+        title: Anomaly
+        type: boolean
+        description: Did the fish have any kind of anomaly. These are often health issues.
+        constraints:
+          required: false
+          unique: false
+      - name: event_identifier
+        title: Event Identifier
+        type: boolean
+        description: Sampling event identifier
+        constraints:
+          required: true
+          unique: true
