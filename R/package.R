@@ -247,7 +247,9 @@ add_pawmap_resource <- function(package, metadata) {
     package,
     metadata$name,
     metadata$target_object |>
-      flatten_list_cols()
+      flatten_list_cols(),
+    title = metadata$title,
+    description = metadata$description
   )
 }
 
@@ -588,6 +590,12 @@ write_pawmap_rds <- function(metadata, path) {
   purrr::walk(metadata$resources, write1)
   archive::archive_write_dir(file, temp_path, format = "zip", filter = "none")
   file
+}
+as_tibble_metadata <- function(metadata) {
+  purrr::map(md$resources, \(x) {
+    as_tibble(x[c("name", "title", "description", "type")])
+  }) |>
+    list_rbind()
 }
 
 write_pawmap_rdata <- function(metadata, path) {
