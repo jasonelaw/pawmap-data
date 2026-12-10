@@ -30,7 +30,7 @@ nest_event_attributes <- function(x) {
     )
 }
 
-make_id <- function(type, location, datetime) {
+create_event_id <- function(type, location, datetime) {
   datetime <- format(datetime, "%Y%m%d%H")
   sprintf("%s-%s-%s", type, location, datetime)
 }
@@ -121,7 +121,11 @@ get_habitat_events <- function(x) {
     collect()
   hab_events <- hab_events |>
     mutate(
-      event_identifier = make_id(event_type, location_code, event_start),
+      event_identifier = create_event_id(
+        event_type,
+        location_code,
+        event_start
+      ),
       observer = "Field Operations",
       comments = NA_character_
     ) |>
@@ -214,7 +218,7 @@ get_fish_events <- function() {
   fish_events <- fish_events |>
     mutate(
       event_type = "Fish",
-      event_identifier = make_id(event_type, location_code, event_start)
+      event_identifier = create_event_id(event_type, location_code, event_start)
     ) |>
     nest_event_attributes()
   fish_events
@@ -263,7 +267,7 @@ get_avian_events <- function() {
   ev |>
     mutate(
       event_type = "Avian",
-      event_identifier = make_id(event_type, location_code, event_end),
+      event_identifier = create_event_id(event_type, location_code, event_end),
     ) |>
     nest_event_attributes()
 }

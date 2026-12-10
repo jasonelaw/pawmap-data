@@ -94,7 +94,7 @@ get_fish_data <- function(events, return_metric = c('counts', 'lengths')) {
     mutate(
       across(clipped:anomaly, \(x) x == "Yes"),
       fish_length = units::set_units(fish_length, "mm", mode = "character"),
-      event_identifier = make_id("Fish", location_code, start_time)
+      event_identifier = create_event_id("Fish", location_code, start_time)
     )
   # # Remove non-fish and limit to PAWMAP or PM-Willamette
   # filter(
