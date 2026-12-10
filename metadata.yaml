@@ -1,7 +1,7 @@
 name: pawmap-package
 title: City of Portland, Ore PAWMAP data
 description: Data from the City of Portland's PAWMAP stream monitoring program. All lengths and areas for spatial data resources are in km and km^2, respectively.
-version: '0.1.5'
+version: '0.2.0'
 url: "https://www.portland.gov/bes/pawmap"
 licenses:
   - name: cc-by-4.0
