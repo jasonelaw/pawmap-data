@@ -30,6 +30,8 @@ resources <- resources |>
 body <- glue::glue(
   r"(
   This release contains v{md$version} data release from the City of Portland's PAWMAP Program. The release contains a [Data Package](https://datapackage.org/) and [GeoPackage](https://www.geopackage.org/). In addition, a binary .Rdata file and zip file containing individual .rds binary files are available for working in R.
+  
+  The data tables available in each format are listed below. The table name is in parentheses along with a title and description (if available). 
   {resources}
   )"
 )
