@@ -33,9 +33,11 @@ if (!(tag %in% releases)) {
     name = name,
     body = body
   )
+  Sys.sleep(60)
 }
 
 ## Upload files to release -------------------------------------------
+
 files <- map_chr(c("rds", "rdata", "gpkg", "dp"), tar_read_raw)
 pb_upload(
   file = files,
