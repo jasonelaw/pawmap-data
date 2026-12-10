@@ -2185,7 +2185,7 @@ resources:
           enum: ''
   - name: fish
     target: fish
-    title: PAWMAP Fish Observations
+    title: Fish Observations
     description: Electro-fishing survey data from the City of Portland's PAWMAP Program. Both backpack and boat electro-fishing gear are used to survey Portland streams and Columbia Slough using the National Rivers and Streams Assessment protocols.
     type: tabular
     primary_key: ''

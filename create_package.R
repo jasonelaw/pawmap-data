@@ -19,21 +19,42 @@ tar_make()
 repo <- "jasonelaw/pawmap-data" # Defaults to current repo if omitted
 tag <- glue::glue("v{ md$version }")
 name <- glue::glue("PAWMAP Data Release v{md$version}")
+resources <- list_rbind(
+  lapply(
+    md$resources,
+    \(x) tibble::as_tibble(x[c("name", "title", "description")])
+  )
+)
+resources <- resources |>
+  glue::glue_data("- {title} ({name}): {description}  \n")
 body <- glue::glue(
-  r"(This release contains v{md$version} data release from the City of Portland's PAWMAP Program. The release contains a [Data Package](https://datapackage.org/) and [GeoPackage](https://www.geopackage.org/). In addition, a binary .Rdata file and zip file containing individual .rds binary files are available for working in R.)"
+  r"(
+  This release contains v{md$version} data release from the City of Portland's PAWMAP Program. The release contains a [Data Package](https://datapackage.org/) and [GeoPackage](https://www.geopackage.org/). In addition, a binary .Rdata file and zip file containing individual .rds binary files are available for working in R.
+  {resources}
+  )"
 )
 
 ## Create the release ------------------------------------------
+release_exists <- function(tag, repo) {
+  current_tags <- pb_releases(repo)$tag_name
+  tag %in% current_tags
+}
 
-releases <- pb_releases(repo)$tag_name
-if (!(tag %in% releases)) {
+exists <- release_exists(tag, repo)
+if (!exists) {
   pb_release_create(
     repo = repo,
     tag = tag,
     name = name,
     body = body
   )
-  Sys.sleep(60)
+  release_exists_slow <- purrr::slowly(
+    release_exists,
+    rate = purrr::rate_delay(60, 10)
+  )
+  while (!exists) {
+    exists <- release_exists_slow(tag, repo)
+  }
 }
 
 ## Upload files to release -------------------------------------------
