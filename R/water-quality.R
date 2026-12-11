@@ -215,7 +215,7 @@ toxic_criteria <- function() {
 conventional_criteria <- function() {
   ret <- tibble::tribble(
     ~analyte_name      , ~standard_type             , ~standard_value , ~standard_unit ,
-    "Chlorophyll a"    , ""                         ,   0.015         , "mg/L"         ,
+    "Chlorophyll a"    , NA_character_              ,   0.015         , "mg/L"         ,
     "E. coli"          , "90 day mean"              , 126             , "1/100 ml"     ,
     "E. coli"          , "single sample"            , 406             , "1/100 ml"     ,
     "Dissolved oxygen" , "active spawning"          ,  11             , "mg/L"         ,
@@ -341,11 +341,53 @@ metal_criteria <- function(wq) {
   ret
 }
 
+# Aluminum
 
+# Total Phosphorus (TMDL derived)
+# Tualatin has several
+# Slough
+phosphorus_criteria <- function() {
+  phos <- tibble(
+    analyte_name = "Phosphorus",
+    sample_fraction = "Total",
+    standard_unit = "mg/L"
+  )
+  slough <- tibble(
+    phos,
+    standard_value = units::set_units(0.155, "mg/L", mode = "character"),
+    geography = "Columbia Slough",
+    geography_type = "watershed"
+  )
+  fanno <- tibble(
+    phos,
+    standard_value = units::set_units(0.13, "mg/L", mode = "character"),
+    geography = c("Fanno Creek", "Fanno Tribs"),
+    geography_type = "subwatershed"
+  )
+  rock <- tibble(
+    phos,
+    standard_value = units::set_units(0.19, "mg/L", mode = "character"),
+    geography = "Tualatin Stream",
+    geography_type = "subwatershed"
+  )
+  bind_rows(slough, fanno, rock)
+}
+
+# Copper
+
+#' Get Water Quality
+#'
+#' @param wq data.frame of water quality data
+#'
+#' @returns A data.frame of water quality standard values.
+#' @export
+#'
+#' @examples
 get_water_quality_criteria <- function(wq) {
   toxics <- toxic_criteria()
   conv <- conventional_criteria()
   nh4 <- ammonia_criteria(wq)
   metals <- metal_criteria(wq)
-  bind_rows(toxics, conv, metals, nh4)
+  phosphorus <- phosphorus_criteria()
+  bind_rows(toxics, conv, metals, nh4, phosphorus)
 }
