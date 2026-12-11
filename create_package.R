@@ -10,6 +10,19 @@ here::i_am("create_package.R")
 md <- yaml::read_yaml(here::here("metadata.yaml"))
 output_dir <- here::here("package")
 
+# Functions ------------------------------------------------------
+resource_list <- function(resources, template) {
+  resources <- list_rbind(
+    lapply(
+      resources,
+      \(x) tibble::as_tibble(x[c("name", "title", "description")])
+    )
+  )
+  resources <- resources |>
+    glue::glue_data("- {title} ({name}): {description}")
+  resources <- paste0(resources, collapse = "\n")
+}
+
 # Run pipeline ---------------------------------------------------
 
 tar_make()
@@ -19,22 +32,20 @@ tar_make()
 repo <- "jasonelaw/pawmap-data" # Defaults to current repo if omitted
 tag <- glue::glue("v{ md$version }")
 name <- glue::glue("PAWMAP Data Release v{md$version}")
-resources <- list_rbind(
-  lapply(
-    md$resources,
-    \(x) tibble::as_tibble(x[c("name", "title", "description")])
-  )
-)
-resources <- resources |>
-  glue::glue_data("- {title} ({name}): {description}  \n")
-body <- glue::glue(
-  r"(
-  This release contains v{md$version} data release from the City of Portland's PAWMAP Program. The release contains a [Data Package](https://datapackage.org/) and [GeoPackage](https://www.geopackage.org/). In addition, a binary .Rdata file and zip file containing individual .rds binary files are available for working in R.
+body_template <- r"(
+This release contains v{md$version} data release from the [City of Portland's PAWMAP Program](md$url). 
   
-  The data tables available in each format are listed below. The table name is in parentheses along with a title and description (if available). 
-  {resources}
-  )"
-)
+# Formats
+The release contains a [Data Package](https://datapackage.org/) and [GeoPackage](https://www.geopackage.org/). In addition, a binary .Rdata file and zip file containing individual .rds binary files are available for working in R.
+
+# Content  
+The data tables available in each format are listed below. The table name is in parentheses along with a title and description (if available). 
+
+{resources}
+)"
+
+body <- glue::glue(
+  
 
 ## Create the release ------------------------------------------
 release_exists <- function(tag, repo) {
