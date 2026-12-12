@@ -14,9 +14,10 @@ tar_option_set(
     "units",
     "survey",
     "odbc",
-    "frictionless"
+    "frictionless",
+    "mice",
     #"macrodata",
-    #"ORDEQWaterQualityCriteria"
+    "ORDEQWaterQualityCriteria"
   ), # Packages that your targets need for their tasks.
   format = "qs", # Optionally set the default storage format. qs is fast.
   controller = crew::crew_controller_local(workers = 4, seconds_idle = 60)
@@ -62,7 +63,7 @@ file_targets <- list(
   )
 )
 
-# Targets that create spatial datasets -----------------------------------------
+# Layers  -----------------------------------------
 # These are eventually written to a spatial data container - shapefiles,
 # geopackage, etc. Not sure what the best route is, but I think geopackage.
 layer_targets <- list(
@@ -142,13 +143,16 @@ water_quality <- list(
   tar_target(rain, get_rain_data(rain_ds), pattern = map(rain_ds)),
 
   ## Standards -------------------------------------------------------------------
-  tar_target(wq_criteria, get_water_quality_criteria(wq))
+  tar_target(wq_criteria, get_water_quality_criteria(wq)),
+
+  ## Imputations -------------------------------------------------------------
+  tar_target(wq_impute, impute_water_quality(wq))
 )
 
 # Biological Monitoring --------------------------------------------------------
 
 ## Birds -----------------------------------------------------------------------
-birds <- list(
+avian_trgts <- list(
   tar_target(
     avian_data,
     get_avian_data()
@@ -174,17 +178,18 @@ birds <- list(
 )
 
 ## Fish ------------------------------------------------------------------------
-fish <- list(
+fish_trgts <- list(
   tar_target(
     fish,
     get_fish_data(events, return_metric = "lengths")
-  )
+  ),
+  tar_target(fish_traits, get_fish_traits())
 )
 
 ## Macroinvertebrate -----------------------------------------------------------
-macroinvertebrate <- list()
+macro_trgts <- list()
 
-biology <- c(birds, fish, macroinvertebrate)
+biology <- c(avian_trgts, fish_trgts, macro_trgts)
 
 
 # Package ----------------------------------------------

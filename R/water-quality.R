@@ -1,4 +1,6 @@
 # Fetch Water Quality Data -----------------------------------------------------
+# TODO Add method speciation metatdata;
+# TODO fix method_fraction where it varies or wrong
 
 get_water_quality <- function(end) {
   cli::cli_progress_step("Downloading water quality data")
@@ -21,7 +23,8 @@ get_water_quality <- function(end) {
     "Total Kjeldahl nitrogen (TKN)" = "Total Kjeldahl Nitrogen",
     "Total phosphorus" = "Phosphorus",
     "Total organic carbon" = "Total Organic Carbon",
-    "Hardness" = "Hardness, total"
+    "Hardness" = "Hardness, total",
+    "ph" = "pH"
   )
   wq |>
     mutate(
@@ -32,12 +35,14 @@ get_water_quality <- function(end) {
       ),
       analyte_name = forcats::fct_recode(factor(analyte_name), !!!analyte_map),
       qualifier = paste0(qualifiers, ": ", qualifier_text),
-      analyte_units = stringi::stri_replace_all_fixed(
+      unit = stringi::stri_replace_all_fixed(
         analyte_units,
         c("MPN", "CaCO3", "NTU", "ntu", "pH Units", "umhos/cm", "mg/M3"),
         c(rep("1", 5), "uS/cm", "mg/m^3"),
         vectorize_all = FALSE
-      )
+      ),
+      unit = units::mixed_units(rep(1, length(unit)), unit),
+      unit = as.character(units(unit))
     ) |>
     select(
       location_code,
@@ -48,7 +53,7 @@ get_water_quality <- function(end) {
       analyte_name,
       result = numeric_result,
       nd,
-      unit = analyte_units,
+      unit,
       qualifier,
       storm_affected,
       method_code,
@@ -130,53 +135,30 @@ select_max_reanalysis <- function(x) {
     )
 }
 
+add_safe_analyte_names <- function(
+  x,
+  replace = TRUE,
+  name = "analyte_name"
+) {
+  stopifnot(rlang::has_name(x, "analyte_name"))
+  cls <- class(x$analyte_name)
+  if (cls == "character") {
+    safe_names <- snakecase::to_snake_case(x$analyte_name)
+  } else if (cls == "factor") {
+    safe_names <- forcats::fct_relabel(x$analyte_name, snakecase::to_snake_case)
+  } else {
+    stop("Analyte name is not factor or character")
+  }
+  x |>
+    mutate(
+      "{name}" := safe_names
+    )
+}
 
 pivot_water_quality <- function(x) {
   cli::cli_progress_step("Create wide dataset for convenience")
-  analyte_codes <- c(
-    ecoli = "E. coli",
-    tss = "Total suspended solids",
-    bod = "BOD",
-    cu = "Copper",
-    pb = "Lead",
-    zn = "Zinc",
-    cu_diss = "Copper, dissolved",
-    pb_diss = "Lead, dissolved",
-    zn_diss = "Zinc, dissolved",
-    hg = "Mercury",
-    hardness = "Hardness",
-    no4 = "Nitrite-nitrogen",
-    no3 = "Nitrate-nitrogen",
-    nh4 = "Ammonia-nitrogen",
-    n = "Total nitrogen",
-    tkn = "Total Kjeldahl nitrogen (TKN)",
-    po4 = "o-phosphate-Phosphorus",
-    p = "Total phosphorus",
-    ca = "Calcium",
-    cl = "Chloride",
-    mg = "Magnesium",
-    k = "Potassium",
-    toc = "Total organic carbon",
-    doc = "Dissolved organic carbon",
-    turb = "Turbidity",
-    chl_a = "Chlorophyll a",
-    nh4 = "Ammonia-nitrogen",
-    alk = "Alkalinity",
-    hardness = "Hardness",
-    cond = "Conductivity",
-    temp = "Temperature",
-    ph = "pH",
-    diss_oxygen = "Dissolved oxygen",
-    na = "Sodium",
-    so4 = "Sulfate",
-    al = "Aluminum",
-    fe = "Iron"
-  )
-
   x |>
-    mutate(
-      analyte_code = fct_recode(factor(analyte_name), !!!analyte_codes)
-    ) |>
+    add_safe_analyte_names(name = "analyte_code") |>
     # select(-qualifiers, -analyte_name) |>
     pivot_wider(
       id_cols = c(
@@ -186,12 +168,64 @@ pivot_water_quality <- function(x) {
         sample_end_time,
         storm_affected
       ),
-      names_from = analyte_code,
+      names_from = c(analyte_code),
       values_from = c(result, nd),
       names_repair = "universal"
     )
 }
 
+# Impute Water Quality ---------------------------------------------------------
+impute_water_quality <- function(wq) {
+  name_map <- wq |>
+    distinct(analyte_name) |>
+    add_safe_analyte_names(x, name = "wide_name")
+
+  sample_metadata <- wq |>
+    distinct(
+      location_code,
+      sample_code,
+      sample_type,
+      sample_end_time,
+      storm_affected
+    )
+
+  wqw <- wq |>
+    pivot_water_quality() |>
+    mutate(
+      cycle = as_tibble(cyclic_encoding(sample_end_time, "year")),
+      location_code = as.factor(location_code)
+    ) |>
+    select(sample_code, location_code, cycle, starts_with("result")) |>
+    unnest(cycle)
+  ini <- mice(wqw, maxit = 0)$pred
+  ini[, 1] <- 0
+
+  imps <- mice::mice(
+    wqw,
+    method = "pmm",
+    predictorMatrix = ini
+  )
+
+  complete(imps, action = "long", include = F) |>
+    pivot_longer(
+      cols = starts_with("result"),
+      names_to = "wide_name",
+      values_to = "result"
+    ) |>
+    mutate(wide_name = str_replace(wide_name, "result_", "")) |>
+    left_join(name_map, by = "wide_name") |>
+    anti_join(wq, by = c("sample_code", "analyte_name")) |>
+    left_join(sample_metadata, by = c("sample_code", "location_code")) |>
+    mutate(
+      sample_fraction = NA_character_,
+      unit = NA_character_,
+      nd = NA_character_,
+      qualifier = NA_character_,
+      method_code = "IMPUTED",
+      analyte_result_id = NA_integer_
+    ) |>
+    select(.imp, .id, all_of(names(wq)))
+}
 # Water Quality Criteria -------------------------------------------------------
 toxic_criteria <- function() {
   ret <- tibble::tribble(
@@ -240,7 +274,7 @@ ammonia_criteria <- function(wq) {
   wqw <- pivot_water_quality(wq)
   nh4_acute <- ORDEQWaterQualityCriteria::nh4Criteria(
     pH = wqw$result_ph,
-    Cel = wqw$result_temp,
+    Cel = wqw$result_temperature,
     toxicity = "acute"
   )
 
@@ -255,7 +289,7 @@ ammonia_criteria <- function(wq) {
 
   nh4_chronic <- ORDEQWaterQualityCriteria::nh4Criteria(
     pH = wqw$result_ph,
-    Cel = wqw$result_temp,
+    Cel = wqw$result_temperature,
     toxicity = "chronic"
   )
 
@@ -342,6 +376,36 @@ metal_criteria <- function(wq) {
 }
 
 # Aluminum
+aluminum_criteria <- function(wq) {
+  params <- c(
+    "pH",
+    "Hardness",
+    "Dissolved organic carbon"
+  )
+  al_params <- wq |>
+    filter(analyte_name %in% params) |>
+    mutate(
+      month = lubridate::month(sample_end_time),
+      location_code = as.integer(as.factor(location_code))
+    ) |>
+    pivot_wider(
+      id_cols = c(sample_code, location_code, month),
+      names_from = analyte_name,
+      values_from = result
+    ) |>
+    rename_with(snakecase::to_snake_case) |>
+    rename(ph = p_h)
+
+  crit_long <- al_filled_long |>
+    select(.imp, .id) |>
+    bind_cols(
+      aluminum_criteria(
+        ph = imp_long$pH,
+        hardness = imp_long$hardness,
+        doc = imp_long$DOC
+      )
+    )
+}
 
 # Total Phosphorus (TMDL derived)
 # Tualatin has several
@@ -370,12 +434,14 @@ phosphorus_criteria <- function() {
     geography = "Tualatin Stream",
     geography_type = "subwatershed"
   )
-  bind_rows(slough, fanno, rock)
+  ret <- bind_rows(slough, fanno, rock)
+  ret$standard_value <- units::mixed_units(ret$standard_value)
+  ret
 }
 
 # Copper
 
-#' Get Water Quality
+#' Get Water Quality Criteria
 #'
 #' @param wq data.frame of water quality data
 #'

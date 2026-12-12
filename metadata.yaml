@@ -1,7 +1,7 @@
 name: pawmap-package
 title: City of Portland, Ore PAWMAP data
 description: Data from the City of Portland's PAWMAP stream monitoring program. All lengths and areas for spatial data resources are in km and km^2, respectively.
-version: '0.2.0'
+version: '0.3.0'
 url: "https://www.portland.gov/bes/pawmap"
 licenses:
   - name: cc-by-4.0
@@ -2262,3 +2262,328 @@ resources:
         constraints:
           required: true
           unique: true
+  - name: water_quality_impute
+    target: wq_impute
+    title: 'Multiple Imputation of Water Quality Data'
+    description: Every analysis was not performed on every sample for the project. Some analyses, were added and some were removed. It is sometimes desirable to have a complete dataset where every analysis is present for every sample. These values are used to compute water quality standards when some input data is missing (e.g., for the copper water quality standard if dissolved organic carbon is missing). Multiple imputation by chained equations using predictive mean matching was used to impute this data. There are five values for every missing observation. Users of this data will have to combine this data with the observed data in order to create a complete dataset as only _missing_ values are present here.
+    type: tabular
+    primary_key: ''
+    fields:
+      - name: .imp
+        title: ''
+        type: integer
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: .id
+        title: ''
+        type: integer
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: location_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: sample_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: sample_fraction
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: sample_type
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: sample_end_time
+        title: ''
+        type: datetime
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: analyte_name
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum:
+            - Alkalinity
+            - Aluminum
+            - Ammonia-nitrogen
+            - BOD
+            - Calcium
+            - Chloride
+            - Chlorophyll a
+            - Conductivity
+            - Copper
+            - Copper, dissolved
+            - Dissolved organic carbon
+            - Dissolved oxygen
+            - E. coli
+            - Hardness
+            - Iron
+            - Lead
+            - Lead, dissolved
+            - Magnesium
+            - Mercury
+            - Nitrate-nitrogen
+            - Nitrite-nitrogen
+            - Total Kjeldahl nitrogen (TKN)
+            - o-phosphate-Phosphorus
+            - ph
+            - Total phosphorus
+            - Potassium
+            - Sodium
+            - Sulfate
+            - Temperature
+            - Total nitrogen
+            - Total organic carbon
+            - Total suspended solids
+            - Turbidity
+            - Zinc
+            - Zinc, dissolved
+      - name: result
+        title: ''
+        type: number
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: nd
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: unit
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: qualifier
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: storm_affected
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: method_code
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: analyte_result_id
+        title: ''
+        type: integer
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+  - name: fish_traits
+    target: fish_traits
+    title: 'Fish Traits'
+    description: This is a table of fish taxa traits that are used for the fish IBI and metrics.
+    type: tabular
+    primary_key: ''
+    fields:
+      - name: family
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: species_name
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: common_name
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: origin
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: habitat
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: hider
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: tolerance
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: foraging
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: reproduction
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+      - name: notes
+        title: ''
+        type: string
+        unit: ''
+        description: ''
+        constraints:
+          required: ''
+          unique: ''
+          minimum: ''
+          maximum: ''
+          enum: ''
+

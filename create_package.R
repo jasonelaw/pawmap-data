@@ -44,8 +44,9 @@ The data tables available in each format are listed below. The table name is in 
 {resources}
 )"
 
-body <- glue::glue(
-  
+resources <- resource_list(resources = md$resources)
+body <- glue::glue(body_template)
+
 
 ## Create the release ------------------------------------------
 release_exists <- function(tag, repo) {
@@ -79,7 +80,7 @@ pb_upload(
   tag = tag,
   overwrite = TRUE
 )
-
+#
 # pb_download(
 #   file = pb_list(repo, "latest")$file_name[2],
 #   dest = "data/",
