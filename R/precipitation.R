@@ -47,69 +47,93 @@ get_closest_rain <- function(locations, gauges, n) {
 
 get_rain_datasets <- function() {
   ds <- webportal::get_map_datasets(parameter = "Precip Increm")
+  cal <- pawmap_calendar("year", "minute", "datetime")
+  start <- cal$start[1] - lubridate::period(1, "month")
+  end <- cal$end[nrow(cal)]
   ds |>
-    filter(dataSetLabel == "Primary") |>
+    filter(
+      dataSetLabel == "Primary",
+      dataSetStartOfRecord <= end,
+      start <= dataSetEndOfRecord
+    ) |>
+    select(
+      locationIdentifier,
+      dataSetIdentifier,
+      dataSetStartOfRecord,
+      dataSetEndOfRecord
+    ) |>
+    mutate(
+      fetchFrom = pmax(dataSetStartOfRecord, start),
+      fetchTo = pmin(dataSetEndOfRecord, end)
+    ) |>
     sf::st_transform(2913L)
 }
 
 get_rain_data <- function(dataset) {
   webportal::export_dataset(
     dataset$dataSetIdentifier,
-    startTime = "2010-06-20T00:00:00-08:00",
-    endTime = format_ISO8601(Sys.time(), usetz = TRUE),
+    startTime = lubridate::format_ISO8601(dataset$fetchFrom),
+    endTime = lubridate::format_ISO8601(dataset$fetchTo),
     Interval = "Hourly",
     Step = 1
-  )
+  ) |>
+    select(
+      locationIdentifier,
+      startTime,
+      endTime,
+      numPoints,
+      points
+    )
 }
 
 
 get_event_rain <- function(events, rain, locations) {
-  ev <- events |>
-    mutate(
-      event_end = lubridate::ceiling_date(event_end, unit = "hour")
-    ) |>
-    distinct(location_code, event_identifier, event_end)
-
-  l <- locations |>
-    select(location_code, nearest_rain) |>
+  # Prepare table of events x nearest rain gauges with preference column
+  event_rain <- locations |>
     sf::st_drop_geometry() |>
-    unnest(nearest_rain) |>
-    mutate(order = row_number(), .by = location_code) |>
-    full_join(ev, by = "location_code", relationship = "many-to-many")
+    select(location_code, nearest_rain) |>
+    unnest_longer(nearest_rain, indices_to = "nearest_rain_preference") |>
+    inner_join(
+      events |>
+        mutate(
+          event_end = lubridate::ceiling_date(event_end, unit = "hour")
+        ) |>
+        select(location_code, event_identifier, event_end),
+      by = "location_code",
+      relationship = "many-to-many"
+    )
 
-  r <- rain |>
-    select(locationIdentifier, points) |>
+  # Prepare rain and filter out bad data.
+  rain <- rain |>
+    filter(numPoints > 0) |>
     unnest(points) |>
-    filter(gradeCode >= 100) |>
-    select(locationIdentifier, timestamp, value)
-  r <- r |>
-    full_join(
-      expand_grid(
-        locationIdentifier = unique(r$locationIdentifier),
-        timestamp = seq(min(r$timestamp), max(r$timestamp), by = "1 hour")
-      ),
-      by = c("locationIdentifier", "timestamp")
-    ) |>
-    arrange(locationIdentifier, timestamp) |>
+    filter(!(gradeName %in% "UNUSABLE")) |>
+    select(locationIdentifier, timestamp, value) |>
     mutate(
-      ant_rain_4hr = roll_sumr(value, 4),
-      ant_rain_8hr = roll_sumr(value, 8),
-      ant_rain_12hr = roll_sumr(value, 12),
-      ant_rain_24hr = roll_sumr(value, 24),
-      ant_rain_48hr = roll_sumr(value, 48),
+      ant_rain_4hr = RcppRoll::roll_sumr(value, 4),
+      ant_rain_8hr = RcppRoll::roll_sumr(value, 8),
+      ant_rain_12hr = RcppRoll::roll_sumr(value, 12),
+      ant_rain_24hr = RcppRoll::roll_sumr(value, 24),
+      ant_rain_48hr = RcppRoll::roll_sumr(value, 48),
       .by = locationIdentifier
     ) |>
     filter(
       !is.na(ant_rain_48hr)
     )
 
-  tmp <- l |>
+  event_rain |>
     inner_join(
-      r,
+      rain,
       by = join_by(nearest_rain == locationIdentifier, event_end == timestamp)
     ) |>
-    filter(!is.na(value)) |>
-    #group_by(location_code, event_end) |>
-    #group_split() |>
-    slice_min(order, by = c(location_code, event_identifier, event_end))
+    slice_min(
+      nearest_rain_preference,
+      by = c(location_code, event_identifier, event_end)
+    ) |>
+    select(
+      event_identifier,
+      locationIdentifier = nearest_rain,
+      starts_with("ant_rain_")
+    ) |>
+    nest_by(event_identifier, .key = "antecedent_rain")
 }

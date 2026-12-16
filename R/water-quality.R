@@ -156,18 +156,32 @@ add_safe_analyte_names <- function(
 }
 
 pivot_water_quality <- function(x) {
-  cli::cli_progress_step("Create wide dataset for convenience")
+  #cli::cli_progress_step("Create wide dataset for convenience")
+  is_impute <- hasName(x, ".imp")
+  ids <- if (is_impute) {
+    c(
+      ".imp",
+      ".id",
+      "location_code",
+      "sample_code",
+      "sample_type",
+      "sample_end_time",
+      "storm_affected"
+    )
+  } else {
+    c(
+      "location_code",
+      "sample_code",
+      "sample_type",
+      "sample_end_time",
+      "storm_affected"
+    )
+  }
   x |>
     add_safe_analyte_names(name = "analyte_code") |>
     # select(-qualifiers, -analyte_name) |>
     pivot_wider(
-      id_cols = c(
-        location_code,
-        sample_code,
-        sample_type,
-        sample_end_time,
-        storm_affected
-      ),
+      id_cols = all_of(ids),
       names_from = c(analyte_code),
       values_from = c(result, nd),
       names_repair = "universal"
@@ -175,58 +189,123 @@ pivot_water_quality <- function(x) {
 }
 
 # Impute Water Quality ---------------------------------------------------------
-impute_water_quality <- function(wq) {
-  name_map <- wq |>
-    distinct(analyte_name) |>
-    add_safe_analyte_names(x, name = "wide_name")
 
-  sample_metadata <- wq |>
-    distinct(
-      location_code,
-      sample_code,
-      sample_type,
-      sample_end_time,
-      storm_affected
-    )
+impute_water_quality <- function(wq, locations) {
+  # Location metadata
+  locations <- locations |>
+    sf::st_drop_geometry() |>
+    dplyr::select(location_code, watershed, subwatershed, flow_duration)
 
-  wqw <- wq |>
-    pivot_water_quality() |>
-    mutate(
-      cycle = as_tibble(cyclic_encoding(sample_end_time, "year")),
-      location_code = as.factor(location_code)
+  # name_map <- wq |>
+  #   dplyr::distinct(analyte_name) |>
+  #   add_safe_analyte_names(x, name = "wide_name")
+
+  wqw <- locations |>
+    inner_join(
+      wq |>
+        pivot_water_quality() |>
+        select(-starts_with("nd_")),
+      by = "location_code"
     ) |>
-    select(sample_code, location_code, cycle, starts_with("result")) |>
-    unnest(cycle)
-  ini <- mice(wqw, maxit = 0)$pred
-  ini[, 1] <- 0
+    mutate(
+      uflow_duration = as.factor(flow_duration),
+      uwatershed = forcats::fct_relabel(as.factor(watershed), make.names),
+      usubwatershed = forcats::fct_relabel(as.factor(subwatershed), make.names),
+      uwatershed_subwatershed = forcats::fct_cross(
+        uwatershed,
+        usubwatershed,
+        keep_empty = FALSE
+      ),
+      cycle = as_tibble(cyclic_encoding(sample_end_time, "year")),
+      year = lubridate::decimal_date(sample_end_time),
+      ulocation_code = as.integer(as.factor(location_code)),
+      across(starts_with("result_") & !result_ph, log)
+    ) |>
+    #select(sample_code, location_code, cycle, starts_with("result")) |>
+    unnest(cycle) |>
+    relocate(starts_with("result_"), .after = everything())
 
-  imps <- mice::mice(
+  # Set up predictor matrix
+  analytes <- names(wqw)[str_detect(names(wqw), "result_")]
+  ini <- mice(wqw, maxit = 0)
+  pred <- ini$predictorMatrix
+  meth <- ini$method
+
+  # Zero out all non-analyte columns so they aren't entered redundantly
+  pred[, setdiff(names(wqw), analytes)] <- 0
+  # Set up 2l.pmm for all analyte columns
+  meth[analytes] <- "2l.pmm"
+  # Level-2 cluster (random intercept -> partial pooling)
+  pred[analytes, "ulocation_code"] <- -2
+  # Fixed effect groups
+  pred[analytes, c("uflow_duration", "uwatershed")] <- 1
+  # Other level 2 fixed effect regression parameters
+  pred[analytes, c("year", "sin.year", "cos.year")] <- 1
+
+  # Run multiple imputation
+  imp <- mice(
     wqw,
-    method = "pmm",
-    predictorMatrix = ini
+    method = meth,
+    predictorMatrix = pred,
+    m = 20,
+    maxit = 10,
+    seed = 123
   )
 
-  complete(imps, action = "long", include = F) |>
-    pivot_longer(
-      cols = starts_with("result"),
-      names_to = "wide_name",
-      values_to = "result"
-    ) |>
-    mutate(wide_name = str_replace(wide_name, "result_", "")) |>
-    left_join(name_map, by = "wide_name") |>
-    anti_join(wq, by = c("sample_code", "analyte_name")) |>
-    left_join(sample_metadata, by = c("sample_code", "location_code")) |>
-    mutate(
-      sample_fraction = NA_character_,
-      unit = NA_character_,
-      nd = NA_character_,
-      qualifier = NA_character_,
-      method_code = "IMPUTED",
-      analyte_result_id = NA_integer_
-    ) |>
-    select(.imp, .id, all_of(names(wq)))
+  # 4. Back-transform concentrations in each completed dataset if needed
+  imp_long <- complete(imp, action = "long", include = TRUE) %>%
+    mutate(across(starts_with("result_") & !result_ph, exp)) |>
+    select(-starts_with("u"))
+  imp <- as.mids(imp_long)
+
+  # complete(imps, action = "long", include = F) |>
+  #   pivot_longer(
+  #     cols = starts_with("result"),
+  #     names_to = "wide_name",
+  #     values_to = "result"
+  #   ) |>
+  #   mutate(wide_name = str_replace(wide_name, "result_", "")) |>
+  #   left_join(name_map, by = "wide_name") |>
+  #   anti_join(wq, by = c("sample_code", "analyte_name")) |>
+  #   left_join(sample_metadata, by = c("sample_code", "location_code")) |>
+  #   mutate(
+  #     sample_fraction = NA_character_,
+  #     unit = NA_character_,
+  #     nd = NA_character_,
+  #     qualifier = NA_character_,
+  #     method_code = "IMPUTED",
+  #     analyte_result_id = NA_character_
+  #   ) |>
+  #   select(.imp, .id, all_of(names(wq)))
+  imp
+}
+
+combine_impute <- function(wq, imps) {
+  full <- pivot_water_quality(wq) |>
+    distinct(sample_code) |>
+    mutate(.id = row_number()) |>
+    expand_grid(.imp = 1:5, analyte_name = unique(wq$analyte_name))
+
+  full |>
+    left_join(wq, by = c("sample_code", "analyte_name")) |>
+    rows_patch(
+      wq_impute |> select(-analyte_result_id),
+      by = c(".imp", ".id", "sample_code", "analyte_name")
+    )
 }
 # Water Quality Criteria -------------------------------------------------------
+# Pool standard values across imputed values; assume data.frame is indexed by sample_code, standard_type, .id, and .imp. This averages across values of .imp and returns
+pool_criteria <- function(x) {
+  x |>
+    summarize(
+      standard_value = list(mice::pool.scalar(standard_value, 0)),
+      standard_value_se = map_dbl(standard_value, \(x) sqrt(x$t)),
+      standard_value = map_dbl(standard_value, \(x) x$qbar),
+      .by = c(sample_code, standard_type, .id)
+    ) |>
+    select(-.id)
+}
+
 toxic_criteria <- function() {
   ret <- tibble::tribble(
     ~analyte_name , ~sample_fraction , ~standard_type , ~standard_value ,
@@ -376,35 +455,42 @@ metal_criteria <- function(wq) {
 }
 
 # Aluminum
-aluminum_criteria <- function(wq) {
-  params <- c(
-    "pH",
-    "Hardness",
-    "Dissolved organic carbon"
+al_criteria <- function(imps) {
+  cli::cli_progress_step("Calculating aluminum standards.")
+  data <- complete(imps, action = "long")
+  crit <- ORDEQWaterQualityCriteria::aluminum_criteria(
+    pH = data$result_ph,
+    hardness = data$result_hardness,
+    DOC = data$result_dissolved_organic_carbon
   )
-  al_params <- wq |>
-    filter(analyte_name %in% params) |>
-    mutate(
-      month = lubridate::month(sample_end_time),
-      location_code = as.integer(as.factor(location_code))
+  crit <- crit[, c("Final_CMC", "Final_CCC")]
+  crit$.imp <- data$.imp
+  crit$.id <- data$.id
+  crit$sample_code <- data$sample_code
+  crit <- crit |>
+    rename(
+      acute = Final_CMC,
+      chronic = Final_CCC
     ) |>
-    pivot_wider(
-      id_cols = c(sample_code, location_code, month),
-      names_from = analyte_name,
-      values_from = result
-    ) |>
-    rename_with(snakecase::to_snake_case) |>
-    rename(ph = p_h)
-
-  crit_long <- al_filled_long |>
-    select(.imp, .id) |>
-    bind_cols(
-      aluminum_criteria(
-        ph = imp_long$pH,
-        hardness = imp_long$hardness,
-        doc = imp_long$DOC
-      )
+    pivot_longer(
+      cols = c(acute, chronic),
+      names_to = "standard_type",
+      values_to = "standard_value"
     )
+  crit <- crit |>
+    pool_criteria() |>
+    mutate(
+      standard_value = set_units(standard_value, "ug/L"),
+      standard_value_se = set_units(standard_value_se, "ug/L")
+    )
+  crit <- tibble(
+    analyte_name = "Aluminum",
+    sample_fraction = "Total",
+    standard_unit = "mg/L",
+    crit
+  )
+  crit$standard_value <- units::mixed_units(crit$standard_value)
+  crit
 }
 
 # Total Phosphorus (TMDL derived)
@@ -418,18 +504,21 @@ phosphorus_criteria <- function() {
   )
   slough <- tibble(
     phos,
+    standard_type = "Columbia Slough TMDL",
     standard_value = units::set_units(0.155, "mg/L", mode = "character"),
     geography = "Columbia Slough",
     geography_type = "watershed"
   )
   fanno <- tibble(
     phos,
+    standard_type = "Tualatin Subbasin TMDL",
     standard_value = units::set_units(0.13, "mg/L", mode = "character"),
     geography = c("Fanno Creek", "Fanno Tribs"),
     geography_type = "subwatershed"
   )
   rock <- tibble(
     phos,
+    standard_type = "Tualatin Subbasin TMDL",
     standard_value = units::set_units(0.19, "mg/L", mode = "character"),
     geography = "Tualatin Stream",
     geography_type = "subwatershed"
@@ -449,11 +538,12 @@ phosphorus_criteria <- function() {
 #' @export
 #'
 #' @examples
-get_water_quality_criteria <- function(wq) {
+get_water_quality_criteria <- function(wq, wq_impute) {
   toxics <- toxic_criteria()
   conv <- conventional_criteria()
   nh4 <- ammonia_criteria(wq)
   metals <- metal_criteria(wq)
   phosphorus <- phosphorus_criteria()
-  bind_rows(toxics, conv, metals, nh4, phosphorus)
+  aluminum <- al_criteria(wq_impute)
+  bind_rows(toxics, conv, metals, nh4, phosphorus, aluminum)
 }

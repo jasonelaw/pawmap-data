@@ -1,3 +1,34 @@
+pawmap_calendar <- function(
+  seq_interval = c("year", "quarter"),
+  precision = c("day", "quarter", "hour", "minute", "second"),
+  return = c("calendar", "datetime")
+) {
+  precision <- match.arg(precision)
+  seq_interval <- match.arg(seq_interval)
+  return <- match.arg(return)
+  now <- clock::date_today("America/Los_Angeles")
+  year <- clock::get_year(clock::as_year_quarter_day(now, start = 7))
+  x <- clock::year_quarter_day(c(2011, year), c(1, 4), start = 7)
+  if (identical(seq_interval, "year")) {
+    x <- clock::calendar_narrow(x, precision = "year")
+  }
+  xseq <- clock::calendar_spanning_seq(x)
+
+  ret <- tibble(
+    start = clock::calendar_widen(xseq, precision = precision),
+    end = clock::calendar_end(
+      start,
+      precision = if (identical(seq_interval, "year")) "year" else "quarter"
+    ),
+    year = clock::get_year(start)
+  )
+  if (identical(return, "datetime")) {
+    ret$start <- clock::as_date_time(ret$start, "America/Los_Angeles")
+    ret$end <- clock::as_date_time(ret$end, "America/Los_Angeles")
+  }
+  ret
+}
+
 # Rainfall functions -----------------------------------------------------------
 #
 # nrg <- 9

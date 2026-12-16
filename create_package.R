@@ -5,6 +5,9 @@ library(yaml)
 library(glue)
 library(purrr)
 
+
+# Please commit any pending changes a new release -------------------------
+
 # Variables ------------------------------------------------------
 here::i_am("create_package.R")
 md <- yaml::read_yaml(here::here("metadata.yaml"))
@@ -72,7 +75,7 @@ if (!exists) {
 }
 
 ## Upload files to release -------------------------------------------
-
+# Please commit any pending changes a new release
 files <- map_chr(c("rds", "rdata", "gpkg", "dp"), tar_read_raw)
 pb_upload(
   file = files,
@@ -81,9 +84,9 @@ pb_upload(
   overwrite = TRUE
 )
 #
-# pb_download(
-#   file = pb_list(repo, "latest")$file_name[2],
-#   dest = "data/",
-#   repo = repo,
-#   tag = "latest"
-# )
+pb_download(
+  file = pb_list("jasonelaw/pawmap-data", "latest")$file_name,
+  dest = "data/",
+  repo = "jasonelaw/pawmap-data",
+  tag = "latest"
+)

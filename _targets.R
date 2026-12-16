@@ -16,6 +16,7 @@ tar_option_set(
     "odbc",
     "frictionless",
     "mice",
+    "miceadds",
     #"macrodata",
     "ORDEQWaterQualityCriteria"
   ), # Packages that your targets need for their tasks.
@@ -31,6 +32,8 @@ here::i_am("_targets.R")
 package_path <- here::here("package")
 
 fetch_external_sources <- FALSE
+fetch_rain <- FALSE
+
 
 end_date <- clock::date_time_build(2026, 7, 1, zone = "America/Los_Angeles")
 
@@ -63,6 +66,18 @@ file_targets <- list(
   )
 )
 
+# Branching constants ----------------------
+
+branch_constant <- list(
+  tar_target(
+    year_calendar,
+    pawmap_calendar(
+      seq_interval = "year",
+      return = "datetime",
+      precision = "minute"
+    )
+  )
+)
 # Layers  -----------------------------------------
 # These are eventually written to a spatial data container - shapefiles,
 # geopackage, etc. Not sure what the best route is, but I think geopackage.
@@ -104,7 +119,11 @@ location_targets <- list(
     master_sample_lyr,
     transform_master_sample(master_sample_raw_lyr, recon, strata_lyr)
   ),
-  tar_target(rain_ds, get_rain_datasets()),
+  tar_target(
+    rain_ds,
+    get_rain_datasets(),
+    cue = tar_cue_force(condition = fetch_rain)
+  ),
   tar_target(
     locations,
     get_locations(strata_lyr, catchment_lyr, rain_ds),
@@ -112,9 +131,17 @@ location_targets <- list(
   )
 )
 
+
+# Events ------------------------------------------------------------------
 evnts <- list(
-  tar_target(events, get_events(locations))
+  tar_target(
+    rain,
+    get_rain_data(rain_ds),
+    pattern = map(rain_ds)
+  ),
+  tar_target(events, get_events(locations, rain))
 )
+
 # Population Totals -----------------------------------------------------------
 
 totals <- list(
@@ -140,13 +167,12 @@ totals <- list(
 water_quality <- list(
   ## Data ------------------------------------------------------------------------
   tar_target(wq, get_water_quality(end_date)),
-  tar_target(rain, get_rain_data(rain_ds), pattern = map(rain_ds)),
-
-  ## Standards -------------------------------------------------------------------
-  tar_target(wq_criteria, get_water_quality_criteria(wq)),
 
   ## Imputations -------------------------------------------------------------
-  tar_target(wq_impute, impute_water_quality(wq))
+  tar_target(wq_impute, impute_water_quality(wq, locations)),
+
+  ## Standards -----------------------------------------------------------------
+  tar_target(wq_criteria, get_water_quality_criteria(wq, wq_impute))
 )
 
 # Biological Monitoring --------------------------------------------------------
@@ -238,6 +264,7 @@ package <- list(
 
 c(
   file_targets,
+  branch_constant,
   layer_targets,
   location_targets,
   totals,

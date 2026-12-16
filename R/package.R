@@ -140,7 +140,18 @@ add_target_objects <- function(metadata, targets) {
   rsrc <- metadata$resources
   rsrc <- rlang::set_names(rsrc, map_chr(rsrc, \(x) x$target))
   f <- function(resource, name) {
-    c(resource, list(target_object = targets[[name]]))
+    c(
+      resource,
+      tibble::lst(
+        target_object = targets[[name]],
+        target_object_class = class(target_object),
+        target_object_inspect = if (inherits(target_object, "data.frame")) {
+          inspect_df(target_object)
+        } else {
+          list(NULL)
+        }
+      )
+    )
   }
   metadata$resources <- unname(imap(rsrc, f))
   metadata
@@ -169,11 +180,12 @@ flatten_col <- function(col, collapse = ", ") {
 
   # 2. Top-level mixed_units column
   if (inherits(col, "mixed_units")) {
-    return(purrr::map_chr(col, \(u) {
+    return(purrr::map_dbl(col, \(u) {
       if (is.null(u) || length(u) == 0) {
-        return(NA_character_)
+        return(NA_real_)
       }
-      paste(as.numeric(u), units::deparse_unit(u))
+      #paste(as.numeric(u), units::deparse_unit(u))
+      as.numeric(u)
     }))
   }
 
@@ -228,6 +240,59 @@ flatten_list_cols <- function(x, collapse = ", ", keep_sfc = FALSE) {
     ))
 }
 
+inspect_df <- function(df) {
+  tibble::tibble(
+    column = names(df),
+    class = purrr::map_chr(df, ~ paste(class(.x), collapse = ", ")),
+    typeof = purrr::map_chr(df, typeof),
+    is_list = purrr::map_lgl(df, is.list),
+    is_matrix = purrr::map_lgl(df, ~ is.matrix(.x) || is.data.frame(.x)),
+    n_na = purrr::map_int(df, ~ sum(is.na(.x))),
+    n_inf = purrr::map_int(
+      df,
+      ~ if (is.numeric(.x)) sum(is.infinite(.x)) else 0L
+    ),
+    attributes = purrr::map_chr(
+      df,
+      ~ {
+        atts <- setdiff(names(attributes(.x)), c("class", "levels", "tzone"))
+        paste(atts, collapse = ", ")
+      }
+    )
+  )
+}
+
+is_nonhomogenous_class <- function(x) {
+  is.list(x) && length(unique(lapply(x, class))) > 1L
+}
+
+
+get_target_data <- function(
+  x,
+  type = c("simple", "with-sfc", "homogenous-list", "heterogenous-list", "any")
+) {
+  obj <- x$target_object
+  if (inherits(obj, "data.frame")) {
+    if (type == "simple" || type == "with-sfc") {
+      obj <- obj |>
+        flatten_list_cols(
+          keep_sfc = if (type == "with-sfc") TRUE else FALSE
+        )
+    } else if (type == "homogenous-list") {
+      is_list <- purrr::map_lgl(obj, is.list)
+      is_nonhomogenous <- map_lgl(obj[is_list], is_nonhomogenous_class)
+      if (any(is_nonhomogenous)) {
+        cli::cli_warn(
+          "Some list elements of data.frame are not homogenous; current behavior is to drop these"
+        )
+        obj <- obj[!is_nonhomogenous]
+      }
+    }
+  } else if (inherits(obj, "mids") && !identical(type, "any")) {
+    obj <- mice::complete(obj, action = "long", include = TRUE)
+  }
+  obj
+}
 
 write_checksum <- function(path) {
   checksum_file <- path_ext_set(path, paste0(path_ext(path), ".sha256"))
@@ -246,8 +311,7 @@ add_pawmap_resource <- function(package, metadata) {
   add_resource(
     package,
     metadata$name,
-    metadata$target_object |>
-      flatten_list_cols(),
+    get_target_data(metadata, "simple"),
     title = metadata$title,
     description = metadata$description
   )
@@ -531,8 +595,7 @@ write_gpkg_layer <- function(
   file,
   overwrite = TRUE
 ) {
-  obj <- x$target_object |>
-    flatten_list_cols(keep_sfc = TRUE)
+  obj <- get_target_data(x, type = "with-sfc")
   stopifnot(is.data.frame(obj))
   sf::st_write(
     obj = obj,

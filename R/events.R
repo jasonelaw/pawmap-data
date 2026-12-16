@@ -37,12 +37,13 @@ create_event_id <- function(type, location, datetime) {
 
 # Event Schema:
 # location_code, event_identifier, event_type, event_start, event_end, method, observer, comments, event_attributes
-get_events <- function(locations, end = Sys.time()) {
+get_events <- function(locations, rain, end = Sys.time()) {
   wq <- get_water_quality_events()
   hab <- get_habitat_events()
   fish <- get_fish_events()
   avian <- get_avian_events()
-  bind_rows(
+
+  events <- bind_rows(
     wq,
     hab,
     fish,
@@ -53,6 +54,11 @@ get_events <- function(locations, end = Sys.time()) {
     ) |>
     filter(event_end < end) |>
     semi_join(locations, by = "location_code")
+  events |>
+    left_join(
+      get_event_rain(events, rain, locations),
+      by = "event_identifier"
+    )
 }
 
 
